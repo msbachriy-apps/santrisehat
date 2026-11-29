@@ -62,6 +62,39 @@
     </script>
 @endif
 
+{{-- Modal Konfirmasi Global (Pengganti confirm() Bawaan Browser) --}}
+<div id="global-confirm-modal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="global-confirm-title"
+     class="hidden fixed inset-0 z-[10001] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden p-6 text-center">
+        <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+        </div>
+        <h3 id="global-confirm-title" class="text-lg font-extrabold text-slate-900 tracking-tight mb-1.5">
+            Konfirmasi Tindakan
+        </h3>
+        <p id="global-confirm-message" class="text-sm text-slate-600 leading-relaxed mb-6">
+            Apakah Anda yakin ingin melanjutkan tindakan ini?
+        </p>
+        <div class="flex items-center justify-center gap-2.5">
+            <button type="button"
+                    id="global-confirm-cancel"
+                    class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition cursor-pointer">
+                Batal
+            </button>
+            <button type="button"
+                    id="global-confirm-ok"
+                    class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                Ya, Lanjutkan
+            </button>
+        </div>
+    </div>
+</div>
+
 <div id="global-toast-container" class="fixed top-5 right-5 z-[9999] flex flex-col gap-3 pointer-events-none max-w-md w-full px-4 sm:px-0">
     {{-- Notifikasi Sukses --}}
     @if(session('success') || session('status'))
@@ -112,6 +145,59 @@
 </div>
 
 <script>
+    if (typeof window.showConfirmModal !== 'function') {
+        window.showConfirmModal = function(message, onConfirm) {
+            const modal = document.getElementById('global-confirm-modal');
+            const msgEl = document.getElementById('global-confirm-message');
+            const okBtn = document.getElementById('global-confirm-ok');
+            const cancelBtn = document.getElementById('global-confirm-cancel');
+            if (!modal || !msgEl || !okBtn || !cancelBtn) {
+                if (confirm(message)) onConfirm();
+                return;
+            }
+
+            msgEl.textContent = message || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+            modal.classList.remove('hidden');
+
+            const close = function() {
+                modal.classList.add('hidden');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+                modal.onclick = null;
+            };
+
+            okBtn.onclick = function() {
+                close();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+            cancelBtn.onclick = close;
+            modal.onclick = function(e) {
+                if (e.target === modal) close();
+            };
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('form[onsubmit*="confirm("]').forEach(function(form) {
+                const raw = form.getAttribute('onsubmit') || '';
+                const match = raw.match(/confirm\((['"])([\s\S]*?)\1\)/);
+                if (!match) return;
+                const message = match[2];
+                form.removeAttribute('onsubmit');
+                form.addEventListener('submit', function(e) {
+                    if (form.dataset.confirmed === '1') {
+                        delete form.dataset.confirmed;
+                        return;
+                    }
+                    e.preventDefault();
+                    window.showConfirmModal(message, function() {
+                        form.dataset.confirmed = '1';
+                        form.submit();
+                    });
+                });
+            });
+        });
+    }
+
     if (typeof window.dismissToast !== 'function') {
         window.dismissToast = function(el) {
             if (!el) return;
