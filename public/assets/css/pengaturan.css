@@ -1,0 +1,185 @@
+/* ==========================================================
+   SANTRISEHAT — Modul Pengaturan Sistem (Settings)
+   Standardized & Fully Responsive UI Design System
+   ========================================================== */
+
+:root {
+    --primary:        #198754;
+    --primary-dark:   #157347;
+    --primary-light:  #e8f5e9;
+    --warning:        #ffc107;
+    --danger:         #dc3545;
+    --info:           #0d6efd;
+    --secondary:      #6c757d;
+    --dark:           #212529;
+
+    --bg:             #f5f7fb;
+    --white:          #ffffff;
+    --text:           #212529;
+    --text-muted:     #6c757d;
+    --border:         #e9ecef;
+
+    --shadow-sm:      0 4px 15px rgba(0, 0, 0, 0.05);
+    --shadow-md:      0 10px 30px rgba(0, 0, 0, 0.08);
+
+    --radius:         16px;
+    --radius-sm:      8px;
+    --radius-md:      12px;
+}
+
+body { background: var(--bg); color: var(--text); }
+.container-fluid { padding: 25px; }
+
+/* Clinic Info Header Card */
+.settings-summary-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+}
+
+.settings-logo-preview-box {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    flex-shrink: 0;
+}
+
+.settings-logo-preview-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* Custom Tab Navigation for Pengaturan */
+.nav-tabs-pengaturan {
+    background: #f1f5f9;
+    padding: 6px;
+    border-radius: 14px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 20px;
+    list-style: none;
+}
+
+.nav-tabs-pengaturan .nav-link {
+    border-radius: 10px !important;
+    padding: 9px 18px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: #475569 !important;
+    transition: all 0.2s ease;
+    border: 1px solid transparent !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    background: transparent !important;
+}
+
+.nav-tabs-pengaturan .nav-link:hover {
+    color: #0f172a !important;
+    background: rgba(255, 255, 255, 0.7) !important;
+}
+
+.nav-tabs-pengaturan .nav-link.active {
+    background: #ffffff !important;
+    color: #065f46 !important;
+    font-weight: 700 !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Form Settings Cards */
+.form-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 24px;
+}
+
+/* Logo Upload Container */
+.upload-box {
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    background: #f8fafc;
+    transition: border-color 0.2s ease;
+}
+
+.upload-box:hover {
+    border-color: #198754;
+    background: #f0fdf4;
+}
+
+.image-preview-wrapper {
+    width: 110px;
+    height: 110px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    margin: 0 auto 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.image-preview-wrapper img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* Danger Zone / Reset Pelayanan Card */
+.danger-zone-card {
+    border: 2px dashed #fca5a5;
+    background: #fff8f8;
+    border-radius: var(--radius);
+    padding: 24px;
+}
+
+.reset-stat-item {
+    background: #ffffff;
+    border: 1px solid #fee2e2;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(220, 53, 69, 0.05);
+}
+
+.reset-stat-item .count {
+    font-size: 24px;
+    font-weight: 700;
+    color: #dc3545;
+    line-height: 1.1;
+}
+
+.reset-stat-item .label {
+    font-size: 12.5px;
+    color: #64748b;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+/* Mobile Breakpoints */
+@media (max-width: 767px) {
+    .container-fluid { padding: 16px 12px; }
+    .settings-summary-card { padding: 16px; }
+    .form-card { padding: 16px; }
+    .danger-zone-card { padding: 16px; }
+    .nav-tabs-pengaturan .nav-link { padding: 10px 14px; font-size: 13.5px; }
+}

@@ -1,0 +1,224 @@
+/* ==========================================================
+   A5 PRINT - STANDAR SURAT RESMI POSKESTREN / BPMS
+========================================================== */
+@page {
+    size: A5 portrait;
+    margin: 8mm 14mm 6mm 14mm;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 9.5pt; 
+    color: #000;
+    line-height: 1.3; 
+    background: #fff;
+}
+
+/* ==========================================================
+   KOP SURAT
+========================================================== */
+.kop-surat {
+    display: flex;
+    align-items: center;
+    gap: 12px; 
+    margin-bottom: 2px; 
+    font-family: "Arial", "Helvetica", sans-serif;
+}
+
+.kop-logo {
+    width: 58px;
+    flex-shrink: 0;
+}
+
+.kop-logo img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.kop-text {
+    flex: 1;
+    text-align: left;
+}
+
+.kop-text .baris-1 {
+    font-size: 9.8pt; 
+    font-weight: bold;
+    line-height: 1.15;
+    text-transform: uppercase;
+    white-space: nowrap;
+    letter-spacing: -0.15px;
+}
+
+.kop-text .baris-2, 
+.kop-text .baris-3 {
+    font-size: 9pt; 
+    font-weight: normal;
+    line-height: 1.15;
+}
+
+.kop-text .baris-4 {
+    font-size: 8pt; 
+    font-weight: normal;
+    color: #333;
+    margin-top: 2px;
+    line-height: 1.2;
+}
+
+/* ==========================================================
+   GARIS KOP
+========================================================== */
+.garis-kop {
+    margin-top: 4px;
+    margin-bottom: 7px; 
+}
+
+.garis-tebal { border-top: 2px solid #000; }
+.garis-tipis { border-top: 1px solid #000; margin-top: 2px; }
+
+/* ==========================================================
+   JUDUL & NOMOR SURAT
+========================================================== */
+.judul-surat {
+    text-align: center;
+    margin-bottom: 7px; 
+}
+
+.judul-surat h3 {
+    font-size: 10.5pt; 
+    text-transform: uppercase;
+    font-weight: bold;
+    text-decoration: underline;
+    margin-bottom: 2px;
+    letter-spacing: 0.5px;
+}
+
+.judul-surat p {
+    font-size: 9pt; 
+    font-style: italic;
+}
+
+/* ==========================================================
+   ISI SURAT & PARAGRAF
+========================================================== */
+.paragraf {
+    text-align: justify;
+    text-indent: 20px; 
+    margin-bottom: 4px; 
+    font-size: 9.5pt;
+    line-height: 1.3;
+}
+
+.identitas {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2px 0 5px 15px;
+    font-size: 9pt;
+}
+
+.identitas td {
+    padding: 1px 0;
+    vertical-align: top;
+}
+
+.box-tujuan-rujuk {
+    margin: 3px 0 5px 20px;
+    padding: 2.5px 8px;
+    border-left: 3px solid #000;
+    font-size: 9.5pt;
+    font-weight: bold;
+}
+
+/* ==========================================================
+   NOTE / CATATAN TAMBAHAN
+========================================================== */
+.note-surat {
+    margin-top: 4px;
+    margin-bottom: 6px;
+    font-size: 9pt;
+}
+
+.note-surat .note-title {
+    margin-bottom: 1px;
+    font-weight: bold;
+}
+
+.identitas-note {
+    width: 100%;
+    border-collapse: collapse;
+    margin-left: 10px;
+    font-size: 9pt;
+}
+
+.identitas-note td {
+    padding: 1px 0;
+    vertical-align: top;
+}
+
+/* ==========================================================
+   FOOTER (TANDA TANGAN TUNGGAL RATA KANAN)
+========================================================== */
+.footer-surat {
+    margin-top: 10px; 
+    width: 100%;
+}
+
+.ttd-tunggal-kanan {
+    width: 220px;
+    margin-left: auto;
+    text-align: center;
+    font-size: 9.5pt;
+}
+
+.ttd-tunggal-kanan p {
+    margin: 0;
+    line-height: 1.25;
+}
+
+.ttd-tunggal-kanan .ttd-tanggal {
+    margin-bottom: 0;
+}
+
+.ttd-tunggal-kanan .ttd-mengetahui {
+    font-weight: normal;
+}
+
+.ttd-tunggal-kanan .ttd-subjabatan {
+    font-weight: normal;
+}
+
+.ttd-tunggal-kanan .ruang-ttd {
+    height: 48px; 
+}
+
+.ttd-tunggal-kanan .ttd-nama {
+    font-weight: bold;
+}
+
+/* ==========================================================
+   CATATAN KAKI KEABSAHAN DOKUMEN RESMI
+========================================================== */
+.catatan-kaki-resmi {
+    margin-top: 14px;
+    padding-top: 4px;
+    border-top: 0.5px dashed #bbb;
+    font-size: 7.5pt;
+    color: #666;
+    text-align: center;
+}
+
+/* ==========================================================
+   PRINT MEDIA RULES
+========================================================== */
+@media print {
+    body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

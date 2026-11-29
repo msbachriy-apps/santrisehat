@@ -1,0 +1,1009 @@
+/* ==========================================================
+   SANTRISEHAT
+   Modul : Pendaftaran Pasien
+   Standardized & Fully Responsive UI
+   ========================================================== */
+
+/* ==========================================================
+   ROOT DESIGN TOKENS
+   ========================================================== */
+:root {
+    --primary:        #198754;
+    --primary-dark:   #157347;
+    --primary-light:  #e8f5e9;
+    --warning:        #ffc107;
+    --danger:         #dc3545;
+    --info:           #0d6efd;
+    --secondary:      #6c757d;
+    --dark:           #212529;
+
+    --bg:             #f4f7f6;
+    --white:          #ffffff;
+    --text:           #212529;
+    --text-muted:     #6c757d;
+    --border:         #e9ecef;
+
+    --shadow-sm:      0 4px 15px rgba(0, 0, 0, 0.05);
+    --shadow-md:      0 10px 30px rgba(0, 0, 0, 0.08);
+    --shadow-lg:      0 20px 40px rgba(0, 0, 0, 0.12);
+
+    --radius:         16px;
+    --radius-sm:      8px;
+    --radius-md:      12px;
+}
+
+/* ==========================================================
+   GLOBAL & CONTAINER
+   ========================================================== */
+body {
+    background: var(--bg);
+    color: #1f2937;
+}
+
+.container-fluid {
+    padding: 25px;
+}
+
+/* ==========================================================
+   PAGE HEADER
+   ========================================================== */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.page-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    color: #168255;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.page-title {
+    margin: 0;
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.03em;
+}
+
+.page-subtitle {
+    margin-top: 4px;
+    margin-bottom: 0;
+    color: var(--text-muted);
+    font-size: 14.5px;
+}
+
+.page-actions {
+    display: flex;
+    align-items: center;
+}
+
+.btn-register {
+    min-height: 45px;
+    padding-inline: 20px;
+    box-shadow: 0 8px 16px rgba(25, 135, 84, .18);
+}
+
+/* ==========================================================
+   DASHBOARD STAT CARDS
+   ========================================================== */
+.dashboard-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid #e6ece9;
+    border-radius: 14px;
+    padding: 18px 20px;
+    height: 155px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 2px 5px rgba(16, 24, 40, .025);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 22px rgba(16, 24, 40, .08);
+}
+
+.dashboard-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 80px;
+    height: 80px;
+    border-radius: 0 0 0 100%;
+    opacity: 0.08;
+    background: currentColor;
+    pointer-events: none;
+}
+
+.dashboard-card .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.dashboard-card .icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 11px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.dashboard-card h2 {
+    margin: 0;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+}
+
+.dashboard-card h6 {
+    margin-bottom: 3px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+}
+
+.dashboard-card small {
+    color: var(--text-muted);
+    font-size: 12.5px;
+    display: block;
+    line-height: 1.25;
+}
+
+/* Dashboard Card Color Variants */
+.dashboard-card.success { color: #198754; }
+.dashboard-card.success .icon { background: #198754; }
+
+.dashboard-card.warning { color: #d97706; }
+.dashboard-card.warning .icon { background: #ffc107; color: #212529; }
+
+.dashboard-card.danger  { color: #dc3545; }
+.dashboard-card.danger .icon  { background: #dc3545; }
+
+.dashboard-card.primary { color: #0d6efd; }
+.dashboard-card.primary .icon { background: #0d6efd; }
+
+.dashboard-card.info    { color: #0891b2; }
+.dashboard-card.info .icon    { background: #0891b2; }
+
+.dashboard-card.dark    { color: #475569; }
+.dashboard-card.dark .icon    { background: #475569; }
+
+/* ==========================================================
+   PENDAFTARAN 3-NAV TABS (Hari Ini, Draft Sisa, Semua Riwayat)
+   ========================================================== */
+.pendaftaran-nav-tabs {
+    background: #f1f5f9;
+    padding: 6px;
+    border-radius: 14px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+.pendaftaran-nav-tabs .nav-link {
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    transition: all 0.2s ease;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.pendaftaran-nav-tabs .nav-link:hover {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.pendaftaran-nav-tabs .nav-link.active {
+    background: #ffffff;
+    color: #065f46;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+}
+
+.pendaftaran-nav-tabs .nav-link.draft-active {
+    color: #b91c1c !important;
+}
+
+/* ==========================================================
+   CARD & TABLE CARD
+   ========================================================== */
+.card {
+    border: 1px solid #e5ebe8;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--white);
+    box-shadow: 0 3px 12px rgba(16, 24, 40, .035);
+    transition: box-shadow 0.25s ease;
+}
+
+.table-card {
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.table-header {
+    background: linear-gradient(180deg, #fff 0%, #fcfdfd 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.table-header h5 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.table-header small {
+    color: var(--text-muted);
+    font-size: 13.5px;
+}
+
+.card-body {
+    padding: 22px 24px;
+}
+
+.filter-card-body {
+    padding: 22px 24px;
+}
+
+.filter-card .input-group-text {
+    border-color: #dfe7e3;
+    border-right: 0;
+    border-radius: 11px 0 0 11px;
+}
+
+.filter-card .input-group .form-control {
+    border-left: 0;
+    border-radius: 0 11px 11px 0;
+}
+
+.filter-actions .btn { min-height: 44px; }
+
+/* ==========================================================
+   TABLE
+   ========================================================== */
+.table {
+    margin-bottom: 0;
+    width: 100%;
+}
+
+.table thead {
+    background: #f6f9f7;
+}
+
+.table thead th {
+    border: none;
+    padding: 14px 16px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+}
+
+.table tbody td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    border-color: #eef2f0;
+    font-size: 14px;
+}
+
+.table-hover tbody tr {
+    transition: background 0.2s ease;
+}
+
+.table-hover tbody tr:hover {
+    background: #f3fbf6;
+}
+
+/* Patient Typography */
+.patient-name {
+    font-weight: 700;
+    color: var(--text);
+    font-size: 14.5px;
+    line-height: 1.3;
+}
+
+.patient-id {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+}
+
+.patient-room {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+}
+
+.dt-date {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text);
+}
+
+.dt-time {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.text-rm {
+    font-weight: 700;
+    color: #0d6efd;
+    font-size: 13px;
+}
+
+/* Antrean Badge */
+.badge-antrean {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 34px;
+    background: #ecf9f0;
+    color: #157347;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    border: 1px solid rgba(25, 135, 84, 0.2);
+}
+
+/* Badges */
+.badge {
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.badge-success { background: #198754 !important; color: #fff !important; }
+.badge-danger  { background: #dc3545 !important; color: #fff !important; }
+.badge-primary { background: #0d6efd !important; color: #fff !important; }
+.badge-warning { background: #ffc107 !important; color: #212529 !important; }
+
+/* Table Action Buttons */
+.table .btn-group .btn {
+    border-radius: 9px !important;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.table-responsive {
+    border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* ==========================================================
+   FORM & INPUTS
+   ========================================================== */
+.form-label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #495057;
+    font-size: 13.5px;
+}
+
+.form-control,
+.form-select {
+    border-radius: 12px;
+    border: 1px solid #dfe5eb;
+    min-height: 44px;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control-sm,
+.form-select-sm {
+    min-height: 38px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.18rem rgba(25, 135, 84, 0.18);
+}
+
+.form-control[readonly],
+textarea[readonly] {
+    background: #f8fafc;
+    color: #212529;
+    font-weight: 600;
+    border-color: #e2e8f0;
+}
+
+/* ==========================================================
+   BUTTONS
+   ========================================================== */
+.btn {
+    border-radius: 12px;
+    font-weight: 600;
+    padding: 9px 18px;
+    transition: all 0.25s ease;
+}
+
+.btn-sm {
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 13px;
+}
+
+.btn-success {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-success:hover,
+.btn-success:focus {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+/* ==========================================================
+   MODAL STYLING (Ultra Modern, Elegant & Fully Responsive)
+   ========================================================== */
+.modal-backdrop.show {
+    background-color: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+}
+
+.modal-dialog {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-pendaftaran-content {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 65px -12px rgba(15, 23, 42, 0.25);
+    background: #ffffff;
+}
+
+/* Modal Header */
+.modal-pendaftaran-header {
+    padding: 22px 28px;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    border-bottom: none;
+    color: #ffffff;
+    position: relative;
+}
+
+.modal-header-icon {
+    width: 46px;
+    height: 46px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #ffffff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.modal-pendaftaran-header .modal-title {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+}
+
+.modal-subtitle {
+    display: block;
+    margin-top: 3px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.35;
+}
+
+.modal-body {
+    background: #f8fafc;
+}
+
+/* Search Panel */
+.search-panel {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.search-panel .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.search-input-group {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    border: 1px solid #cbd5e1;
+    transition: all 0.2s ease;
+}
+
+.search-input-group:focus-within {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}
+
+.search-input-group .form-control {
+    border: none !important;
+    min-height: 44px;
+    font-size: 14px;
+}
+
+.search-input-group .input-group-text {
+    border: none !important;
+}
+
+/* Patient Search Results */
+#hasilPencarian {
+    margin-top: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+}
+
+.list-group-item.pilihSantri {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px !important;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.list-group-item.pilihSantri:hover {
+    border-color: #10b981;
+    background: #ecfdf5;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12);
+}
+
+.list-group-item.pilihSantri.active {
+    border-color: #059669;
+    background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.15);
+}
+
+.avatar-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+}
+
+/* Info Panel & Patient Selected Card */
+.info-panel {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+    overflow: hidden;
+}
+
+.info-panel .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.patient-selected-card {
+    background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+    transition: all 0.25s ease;
+}
+
+.patient-selected-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: 0 6px 14px rgba(5, 150, 105, 0.22);
+    flex-shrink: 0;
+}
+
+.badge-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* ==========================================================
+   JENIS PELAYANAN (BUTTON TOGGLE GROUP)
+   ========================================================== */
+.layanan-button-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+@media (max-width: 575.98px) {
+    .layanan-button-group {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
+
+.btn-layanan {
+    min-height: 48px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.02);
+}
+
+.btn-layanan i {
+    font-size: 17px;
+    transition: transform 0.2s ease;
+}
+
+/* Hover States */
+.btn-layanan-jalan:hover {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+    transform: translateY(-1px);
+}
+
+.btn-layanan-inap:hover {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+    transform: translateY(-1px);
+}
+
+/* Active / Selected States */
+.btn-layanan-jalan.active,
+.btn-layanan-jalan.selected {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(5, 150, 105, 0.3) !important;
+    transform: translateY(-1px);
+}
+
+.btn-layanan-inap.active,
+.btn-layanan-inap.selected {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    border-color: #dc2626 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(220, 38, 38, 0.3) !important;
+    transform: translateY(-1px);
+}
+
+.btn-layanan.active i,
+.btn-layanan.selected i {
+    transform: scale(1.15);
+}
+
+/* Modal Footer Buttons */
+.modal-pendaftaran-footer {
+    padding: 18px 28px;
+    border-top: 1px solid #f1f5f9;
+    background: #ffffff;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-batal-modal {
+    min-height: 44px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-batal-modal:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #1e293b;
+}
+
+.btn-simpan-modal {
+    min-height: 44px;
+    padding: 10px 26px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(5, 150, 105, 0.28);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-simpan-modal:hover,
+.btn-simpan-modal:focus {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    box-shadow: 0 8px 22px rgba(5, 150, 105, 0.38);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* Modal Detail Pendaftaran (`#modalDetail`) */
+#modalDetail .modal-content {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.25);
+}
+
+#modalDetail .modal-header {
+    background: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 20px 24px;
+}
+
+#modalDetail .modal-header .modal-title {
+    font-weight: 700;
+    color: #1e293b;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#modalDetail .modal-footer {
+    border-top: 1px solid #f1f5f9;
+    padding: 16px 24px;
+    background: #ffffff;
+}
+
+.detail-item-box {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.detail-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+}
+
+.detail-val {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+/* ==========================================================
+   DATATABLES CONTROLS
+   ========================================================== */
+.dataTables_wrapper {
+    margin-top: 8px;
+}
+
+.dataTables_filter input {
+    border-radius: 12px !important;
+    border: 1px solid #dfe5eb !important;
+    padding: 7px 14px !important;
+    font-size: 14px;
+    min-height: 38px;
+}
+
+.dataTables_filter input:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 0.18rem rgba(25, 135, 84, 0.18) !important;
+    outline: none;
+}
+
+.dataTables_length select {
+    border-radius: 10px !important;
+    border: 1px solid #dfe5eb !important;
+    font-size: 13.5px;
+    padding: 5px 12px !important;
+}
+
+.dataTables_info {
+    color: var(--text-muted);
+    font-size: 13.5px;
+}
+
+/* ==========================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================== */
+
+/* Tablet (<= 991px) */
+@media (max-width: 991px) {
+    .container-fluid { padding: 20px 16px; }
+    .page-header { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .page-header > div:last-child { width: 100%; }
+    .page-header .btn { width: 100%; justify-content: center; }
+
+    .dashboard-card { height: auto; min-height: 130px; padding: 16px; }
+    .dashboard-card .icon { width: 46px; height: 46px; font-size: 20px; }
+
+    .modal-body { padding: 18px; }
+    .placeholder-panel { min-height: 200px; }
+    #hasilPencarian { max-height: 220px; }
+}
+
+/* Mobile & Small Tablet (<= 767px) */
+@media (max-width: 767px) {
+    .container-fluid { padding: 16px 12px; }
+    .page-subtitle { font-size: 13.5px; }
+
+    .dashboard-card {
+        height: auto;
+        min-height: 120px;
+        padding: 14px;
+    }
+    .dashboard-card .icon { width: 42px; height: 42px; font-size: 18px; border-radius: 10px; }
+    .dashboard-card h6 { font-size: 13px; }
+    .dashboard-card small { font-size: 11.5px; }
+
+    .card-header.table-header {
+        padding: 14px 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .card-header.table-header > div:last-child {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .card-body { padding: 16px 12px; }
+    .filter-card-body { padding: 18px 16px; }
+    
+    .table thead th,
+    .table tbody td {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .modal-dialog { margin: 10px; }
+    .modal-header { padding: 14px 18px; }
+    .modal-body { padding: 14px; }
+    .modal-footer { padding: 12px 18px; }
+
+    .search-panel .panel-body { padding: 12px; }
+    .info-panel .panel-body { padding: 14px; }
+}
+
+/* Small Mobile (<= 480px) */
+@media (max-width: 480px) {
+    .pelayanan-grid { grid-template-columns: 1fr; gap: 8px; }
+    .pelayanan-card { padding: 10px 14px; }
+    
+    .modal-footer {
+        flex-direction: column-reverse;
+        gap: 8px;
+    }
+    .modal-footer .btn {
+        width: 100%;
+        margin: 0 !important;
+    }
+    .dataTables_filter input {
+        width: 100% !important;
+    }
+
+    .avatar-circle { width: 36px; height: 36px; font-size: 13px; }
+    .list-group-item.pilihSantri { padding: 10px 12px; }
+}
