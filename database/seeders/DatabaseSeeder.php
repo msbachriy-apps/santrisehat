@@ -9,6 +9,7 @@ use App\Enums\UserStatus;
 use App\Models\Pengaturan;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -21,7 +22,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'admin'],
             [
                 'nama_lengkap' => 'Administrator',
-                'password' => 'admin123', // Will be transparently hashed to Bcrypt
+                'password' => Hash::make('admin123'),
                 'role' => UserRole::Admin,
                 'status' => UserStatus::Aktif,
             ]
@@ -31,7 +32,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'dokter'],
             [
                 'nama_lengkap' => 'dr. Ahmad Fauzi, Sp.PD',
-                'password' => 'password123',
+                'password' => Hash::make('password123'),
                 'role' => UserRole::Dokter,
                 'status' => UserStatus::Aktif,
             ]
@@ -41,7 +42,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'perawat'],
             [
                 'nama_lengkap' => 'prwt. Junaidi Mokhtar, S.Kep., Ns',
-                'password' => 'password123',
+                'password' => Hash::make('password123'),
                 'role' => UserRole::Perawat,
                 'status' => UserStatus::Aktif,
             ]
@@ -51,7 +52,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'apoteker'],
             [
                 'nama_lengkap' => 'Apoteker Utama',
-                'password' => 'password123',
+                'password' => Hash::make('password123'),
                 'role' => UserRole::Apoteker,
                 'status' => UserStatus::Aktif,
             ]
@@ -61,7 +62,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'fo'],
             [
                 'nama_lengkap' => 'Petugas Front Office',
-                'password' => 'password123',
+                'password' => Hash::make('password123'),
                 'role' => UserRole::Fo,
                 'status' => UserStatus::Aktif,
             ]
