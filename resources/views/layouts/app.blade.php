@@ -185,7 +185,7 @@
                 transform: rotate(180deg);
             }
             .sidebar-collapsed #app-header {
-                left: 72px !important;
+                left: 4.75rem !important;
             }
         }
 
