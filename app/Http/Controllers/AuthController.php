@@ -88,7 +88,10 @@ class AuthController extends Controller
             );
 
             return redirect()->intended(route('dashboard'))
-                ->with('success', 'Selamat datang kembali, ' . $user->nama_lengkap . ' (' . ($user->role->value ?? $user->role) . ')!');
+                ->with('login_welcome', [
+                    'nama' => $user->nama_lengkap,
+                    'role' => $user->role->label() ?? ($user->role->value ?? $user->role),
+                ]);
         }
 
         \App\Models\LogAktivitas::catat(
