@@ -322,6 +322,18 @@ class SuratService
                     app(\App\Services\BillingService::class)->syncBillingDetails($pembayaran);
                 }
             }
+        } elseif ($pembayaran && $pembayaran->status === 'LUNAS') {
+            $pembayaran->update([
+                'status' => 'REFUND',
+                'catatan' => trim(($pembayaran->catatan ?? '') . ' [REFUND OTOMATIS KARENA SURAT DIBATALKAN]'),
+                'updated_by' => $actorId,
+            ]);
+            if ($pembayaran->pendaftaran && $pembayaran->pendaftaran->jenis_pelayanan === 'SURAT') {
+                $pembayaran->pendaftaran->update([
+                    'status' => 'BATAL',
+                    'updated_by' => $actorId,
+                ]);
+            }
         }
 
         return $surat->fresh(['santri', 'pembuat', 'penyetuju']) ?? $surat;
