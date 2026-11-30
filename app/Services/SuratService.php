@@ -40,6 +40,27 @@ class SuratService
     {
         $authorId = $author instanceof User ? (int) $author->id_user : (int) $author;
 
+        if (empty($data['id_pemeriksaan']) && empty($data['id_rawat_inap']) && ($data['asal_data'] ?? 'MANUAL') === 'MANUAL') {
+            $today = Carbon::now('Asia/Jakarta')->toDateString();
+
+            $hasActivePendaftaran = \App\Models\Pendaftaran::query()
+                ->where('id_santri', $data['id_santri'])
+                ->whereDate('tanggal_daftar', $today)
+                ->whereNotIn('status', ['BATAL', 'SELESAI'])
+                ->exists();
+
+            $hasActiveRawatInap = \App\Models\RawatInap::query()
+                ->where('id_santri', $data['id_santri'])
+                ->whereNotIn('status', ['SELESAI', 'BATAL'])
+                ->exists();
+
+            if ($hasActivePendaftaran || $hasActiveRawatInap) {
+                throw ValidationException::withMessages([
+                    'id_santri' => 'Santri/pasien masih dalam proses pendaftaran atau rawat inap aktif hari ini. Pembuatan surat hanya dapat dilakukan melalui hasil keputusan pemeriksaan atau checkout rawat inap.',
+                ]);
+            }
+        }
+
         return DB::transaction(function () use ($data, $authorId): Surat {
             $jenis = strtoupper(trim($data['jenis_surat']));
             $prefix = $jenis === 'RUJUK' ? 'SRJ' : 'SKP';
