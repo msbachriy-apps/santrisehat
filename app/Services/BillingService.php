@@ -382,6 +382,10 @@ class BillingService
      */
     public function syncBillingDetails(Pembayaran $pembayaran): void
     {
+        if (in_array((string) $pembayaran->status, ['REFUND', 'BATAL'], true)) {
+            return;
+        }
+
         $tagihan = $this->hitungTotalTagihan((int) $pembayaran->id_pendaftaran);
         $now = Carbon::now('Asia/Jakarta');
 

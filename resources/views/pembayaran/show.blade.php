@@ -431,7 +431,7 @@
                     @endif
                     <div class="flex justify-between py-1">
                         <span class="text-slate-500">Total Tagihan (Grand Total):</span>
-                        <span class="font-bold text-slate-900">Rp {{ number_format((float)$pembayaran->grand_total, 0, ',', '.') }}</span>
+                        <span class="font-bold {{ $pembayaran->status === 'REFUND' ? 'line-through text-slate-400' : 'text-slate-900' }}">Rp {{ number_format((float)$pembayaran->grand_total, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex justify-between py-1">
                         <span class="text-slate-500">Nominal Diterima:</span>
