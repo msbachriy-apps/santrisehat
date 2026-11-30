@@ -355,6 +355,14 @@ class SuratService
                     'updated_by' => $actorId,
                 ]);
             }
+            if (class_exists(\App\Models\TransaksiKeuangan::class) && (float) $pembayaran->grand_total > 0) {
+                \App\Models\TransaksiKeuangan::recordRefundFromPembayaran(
+                    $pembayaran->fresh() ?? $pembayaran,
+                    (float) $pembayaran->grand_total,
+                    'Refund otomatis karena surat dibatalkan',
+                    $actorId
+                );
+            }
         }
 
         return $surat->fresh(['santri', 'pembuat', 'penyetuju']) ?? $surat;
