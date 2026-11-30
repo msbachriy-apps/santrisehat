@@ -2086,5 +2086,16 @@
         }
     });
     </script>
+    <script>
+        document.addEventListener('input', function(e) {
+            const el = e.target;
+            if (!el || el.tagName !== 'INPUT') return;
+            const key = ((el.name || '') + ' ' + (el.id || '')).toLowerCase();
+            if (el.type === 'tel' || /(no_wa|no_hp|telepon|telp|whatsapp)/.test(key)) {
+                const cleaned = el.value.replace(/[^0-9+]/g, '');
+                if (el.value !== cleaned) el.value = cleaned;
+            }
+        });
+    </script>
 </body>
 </html>
