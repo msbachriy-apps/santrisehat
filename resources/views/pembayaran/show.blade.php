@@ -161,7 +161,7 @@
             </div>
         </div>
     </div>
-    @elseif($pembayaran->status !== 'LUNAS')
+    @elseif($pembayaran->status === 'BELUM_LUNAS')
     <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800 shadow-xs flex items-center justify-between">
         <div class="flex items-center gap-3">
             <div class="w-7 h-7 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-600 flex items-center justify-center flex-shrink-0">
@@ -580,7 +580,7 @@
                     </div>
 
                     <!-- Submit Button with Locking Guard -->
-                    @if($isReadyToPay)
+                    @if($isReadyToPay && $pembayaran->status === 'BELUM_LUNAS')
                     <button type="submit" id="btn-submit-bayar"
                         class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-md transition cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
