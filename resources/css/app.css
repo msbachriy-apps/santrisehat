@@ -4,7 +4,13 @@
 @source "../../public/js";
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-canvas: #f8fafc;
+    --color-surface: #ffffff;
+    --color-border: #e2e8f0;
+    --color-ink: #0f172a;
+    --color-ink-muted: #64748b;
 
     --color-primary-50: #eff6ff;
     --color-primary-100: #dbeafe;
@@ -16,6 +22,10 @@
     --color-primary-700: #1d4ed8;
     --color-primary-800: #1e40af;
     --color-primary-900: #1e3a8a;
+
+    --color-success: #059669;
+    --color-warning: #d97706;
+    --color-danger: #e11d48;
 }
 
 @layer base {
@@ -30,6 +40,15 @@
     [role="tab"],
     [role="switch"] {
         cursor: pointer;
+    }
+
+    a[href]:focus-visible,
+    button:not(:disabled):focus-visible,
+    select:not(:disabled):focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+        outline: 2px solid var(--color-primary-600);
+        outline-offset: 2px;
     }
 
     button:disabled,

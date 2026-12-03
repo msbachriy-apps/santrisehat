@@ -496,7 +496,7 @@
                                                 </a>
                                             </div>
                                             <button type="button" 
-                                                    onclick="alert('Tempat tidur {{ $b['tempat_tidur'] }} sedang terisi pasien aktif dan dilarang untuk dihapus.')" 
+                                                    onclick="(window.showAppAlert || alert)('Tempat tidur {{ $b['tempat_tidur'] }} sedang terisi pasien aktif dan dilarang untuk dihapus.', 'warning')" 
                                                     title="Bed sedang terisi pasien - Dilarang dihapus"
                                                     class="px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 hover:text-slate-600 cursor-not-allowed">
                                                 Terkunci
@@ -737,7 +737,7 @@
 
                                             @if($hasActivePatientInRoom)
                                                 <button type="button" 
-                                                        onclick="alert('Kamar {{ $km->nama_kamar }} tidak dapat dihapus karena masih ada santri yang sedang dirawat aktif.')" 
+                                                        onclick="(window.showAppAlert || alert)('Kamar {{ $km->nama_kamar }} tidak dapat dihapus karena masih ada santri yang sedang dirawat aktif.', 'warning')" 
                                                         title="Kamar sedang ditempati pasien aktif - Dilarang dihapus" 
                                                         class="px-2 py-1 bg-slate-100 text-slate-400 rounded text-[11px] font-semibold cursor-not-allowed">
                                                     Hapus

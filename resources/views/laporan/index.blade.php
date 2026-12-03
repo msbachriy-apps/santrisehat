@@ -1122,7 +1122,7 @@ function tutupModalExportLaporan() {
 function salinRekomendasiKesehatan() {
     const list = @json($rekomendasiMasyarakat ?? []);
     if (!list || list.length === 0) {
-        alert('Tidak ada rekomendasi khusus untuk periode ini.');
+        (window.showAppAlert || alert)('Tidak ada rekomendasi khusus untuk periode ini.', 'info');
         return;
     }
     
@@ -1143,7 +1143,7 @@ function salinRekomendasiKesehatan() {
     
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-            alert('Rekomendasi tindakan kesehatan masyarakat berhasil disalin ke clipboard! Siap diteruskan via WhatsApp kepada Pengurus/Lurah Asrama dan Bagian Kebersihan.');
+            (window.showToast ? window.showToast('Rekomendasi tindakan kesehatan masyarakat berhasil disalin ke clipboard.', 'success') : alert('Rekomendasi tindakan kesehatan masyarakat berhasil disalin ke clipboard! Siap diteruskan via WhatsApp kepada Pengurus/Lurah Asrama dan Bagian Kebersihan.'));
         }).catch(() => {
             prompt('Salin teks rekomendasi di bawah ini:', text);
         });
@@ -1154,7 +1154,7 @@ function salinRekomendasiKesehatan() {
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        alert('Rekomendasi tindakan kesehatan masyarakat berhasil disalin ke clipboard!');
+        (window.showToast ? window.showToast('Rekomendasi tindakan kesehatan masyarakat berhasil disalin ke clipboard.', 'success') : alert('Rekomendasi tindakan kesehatan masyarakat berhasil disalin ke clipboard!'));
     }
 }
 </script>

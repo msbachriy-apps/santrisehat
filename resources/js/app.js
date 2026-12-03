@@ -84,19 +84,30 @@ export function showToast(message, type = 'success', duration = null) {
     toast.setAttribute('data-toast', type);
     toast.setAttribute('role', 'alert');
     toast.className = `pointer-events-auto ${bgClass} text-white px-5 py-3.5 rounded-xl shadow-lg border flex ${alignClass} justify-between gap-4 max-w-md transition-all duration-300 opacity-0 translate-x-4`;
-    
-    toast.innerHTML = `
-        <div class="flex-1 text-sm leading-snug">
-            <strong class="font-bold mr-1.5">${titleText}</strong>
-            <span class="font-medium">${message}</span>
-        </div>
-        <button type="button" class="text-white/80 hover:text-white font-bold text-xl leading-none transition-colors p-1 -mr-1 cursor-pointer focus:outline-none shrink-0" aria-label="Tutup">&times;</button>
-    `;
 
-    const closeBtn = toast.querySelector('button');
-    if (closeBtn) {
-        closeBtn.addEventListener('click', () => dismissToast(toast));
-    }
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'flex-1 text-sm leading-snug';
+
+    const strongEl = document.createElement('strong');
+    strongEl.className = 'font-bold mr-1.5';
+    strongEl.textContent = titleText;
+
+    const spanEl = document.createElement('span');
+    spanEl.className = 'font-medium';
+    spanEl.textContent = String(message ?? '');
+
+    bodyEl.appendChild(strongEl);
+    bodyEl.appendChild(spanEl);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'text-white/80 hover:text-white font-bold text-xl leading-none transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg focus:outline-none focus:ring-2 focus:ring-white/80 -mr-2 cursor-pointer shrink-0';
+    closeBtn.setAttribute('aria-label', 'Tutup');
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', () => dismissToast(toast));
+
+    toast.appendChild(bodyEl);
+    toast.appendChild(closeBtn);
 
     container.appendChild(toast);
 
@@ -112,10 +123,19 @@ export function showToast(message, type = 'success', duration = null) {
     return toast;
 }
 
+export function showAppAlert(message, type = 'warning') {
+    const toast = showToast(message, type);
+    if (!toast && typeof window !== 'undefined' && typeof window.alert === 'function') {
+        window.alert(String(message ?? ''));
+    }
+    return toast;
+}
+
 // Bind to window for global inline accessibility
 if (typeof window !== 'undefined') {
     window.setButtonLoading = setButtonLoading;
     window.resetButtonLoading = resetButtonLoading;
     window.dismissToast = dismissToast;
     window.showToast = showToast;
+    window.showAppAlert = showAppAlert;
 }

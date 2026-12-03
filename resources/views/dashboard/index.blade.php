@@ -136,10 +136,10 @@
         <!-- Summary KPI Row (6 Cards with responsive layout & no clipping) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
             <!-- 1. Total Kunjungan (Emerald) -->
-            <div class="bg-gradient-to-br from-emerald-50/70 to-emerald-50/20 p-4 rounded-2xl border border-emerald-200/80 shadow-xs hover:shadow-sm transition-all">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-2 border-t-emerald-600 shadow-2xs transition-colors">
                 <div class="flex items-center justify-between">
-                    <span class="text-[10px] uppercase font-bold text-emerald-800 tracking-wider">Total Kunjungan</span>
-                    <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200/80">TOTAL</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-600 tracking-wider">Total Kunjungan</span>
+                    <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">TOTAL</span>
                 </div>
                 <div class="flex items-baseline gap-1.5 mt-2">
                     <span id="kpiTotalKunjungan" class="text-2xl font-black text-emerald-700 font-mono tracking-tight">
@@ -152,10 +152,10 @@
             </div>
 
             <!-- 2. Rawat Jalan Murni (Biru) -->
-            <div class="bg-gradient-to-br from-blue-50/70 to-blue-50/20 p-4 rounded-2xl border border-blue-200/80 shadow-xs hover:shadow-sm transition-all">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-2 border-t-blue-600 shadow-2xs transition-colors">
                 <div class="flex items-center justify-between">
-                    <span class="text-[10px] uppercase font-bold text-blue-800 tracking-wider">Rawat Jalan Murni</span>
-                    <span id="kpiPersenRawatJalanMurni" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200/80">
+                    <span class="text-[10px] uppercase font-bold text-slate-600 tracking-wider">Rawat Jalan Murni</span>
+                    <span id="kpiPersenRawatJalanMurni" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80">
                         {{ $trendData['summary']['persen_rawat_jalan_murni'] ?? ($trendData['summary']['persen_pulang_asrama'] ?? 0) }}%
                     </span>
                 </div>
@@ -175,10 +175,10 @@
             </div>
 
             <!-- 3. Alih Rawat Inap (Amber) -->
-            <div class="bg-gradient-to-br from-amber-50/70 to-amber-50/20 p-4 rounded-2xl border border-amber-200/80 shadow-xs hover:shadow-sm transition-all">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-2 border-t-amber-500 shadow-2xs transition-colors">
                 <div class="flex items-center justify-between">
-                    <span class="text-[10px] uppercase font-bold text-amber-800 tracking-wider">Alih Rawat Inap</span>
-                    <span id="kpiPersenAlihRawatInap" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200/80">
+                    <span class="text-[10px] uppercase font-bold text-slate-600 tracking-wider">Alih Rawat Inap</span>
+                    <span id="kpiPersenAlihRawatInap" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80">
                         {{ $trendData['summary']['persen_alih_rawat_inap'] ?? ($trendData['summary']['persen_ri'] ?? 0) }}%
                     </span>
                 </div>
@@ -195,32 +195,32 @@
                 <span id="kpiPersenRI" class="hidden">{{ $trendData['summary']['persen_alih_rawat_inap'] ?? 0 }}%</span>
             </div>
 
-            <!-- 4. Izin Pulang ke Rumah (Indigo/Purple) -->
-            <div class="bg-gradient-to-br from-purple-50/70 to-purple-50/20 p-4 rounded-2xl border border-purple-200/80 shadow-xs hover:shadow-sm transition-all">
+            <!-- 4. Izin Pulang ke Rumah (Slate) -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-2 border-t-slate-700 shadow-2xs transition-colors">
                 <div class="flex items-center justify-between">
-                    <span class="text-[10px] uppercase font-bold text-purple-800 tracking-wider">Izin Pulang ke Rumah</span>
-                    <span id="kpiPersenIzinPulang" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200/80">
+                    <span class="text-[10px] uppercase font-bold text-slate-600 tracking-wider">Izin Pulang ke Rumah</span>
+                    <span id="kpiPersenIzinPulang" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                         {{ $trendData['summary']['persen_izin_pulang'] ?? ($trendData['summary']['persen_pulang'] ?? 0) }}%
                     </span>
                 </div>
                 <div class="flex items-baseline gap-1.5 mt-2">
-                    <span id="kpiIzinPulang" class="text-2xl font-black text-purple-600 font-mono tracking-tight">
+                    <span id="kpiIzinPulang" class="text-2xl font-black text-slate-800 font-mono tracking-tight">
                         {{ number_format($trendData['summary']['total_izin_pulang'] ?? ($trendData['summary']['total_pulang'] ?? 0)) }}
                     </span>
-                    <span class="text-xs text-purple-700/70 font-semibold">Santri</span>
+                    <span class="text-xs text-slate-500 font-semibold">Santri</span>
                 </div>
                 <div class="text-[11px] text-slate-500 mt-1 font-medium">Izin pulang ke rumah</div>
-                <div class="text-[10px] text-purple-600/80 mt-0.5 font-medium">Surat istirahat/pulang</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 font-medium">Surat istirahat/pulang</div>
                 <!-- Hidden aliases for backward compatibility -->
                 <span id="kpiPulang" class="hidden">{{ number_format($trendData['summary']['total_izin_pulang'] ?? 0) }}</span>
                 <span id="kpiPersenPulang" class="hidden">{{ $trendData['summary']['persen_izin_pulang'] ?? 0 }}%</span>
             </div>
 
             <!-- 5. Rujukan RS / Faskes Luar (Rose) -->
-            <div class="bg-gradient-to-br from-rose-50/70 to-rose-50/20 p-4 rounded-2xl border border-rose-200/80 shadow-xs hover:shadow-sm transition-all">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-2 border-t-rose-600 shadow-2xs transition-colors">
                 <div class="flex items-center justify-between">
-                    <span class="text-[10px] uppercase font-bold text-rose-800 tracking-wider truncate" title="Rujukan RS / Faskes Luar">Rujukan RS / Faskes Luar</span>
-                    <span id="kpiPersenRujukanRS" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200/80 flex-shrink-0">
+                    <span class="text-[10px] uppercase font-bold text-slate-600 tracking-wider truncate" title="Rujukan RS / Faskes Luar">Rujukan RS / Faskes Luar</span>
+                    <span id="kpiPersenRujukanRS" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 flex-shrink-0">
                         {{ $trendData['summary']['persen_rujukan'] ?? ($trendData['summary']['persen_pulang_rujuk'] ?? 0) }}%
                     </span>
                 </div>
@@ -238,10 +238,10 @@
             </div>
 
             <!-- 6. Rata-rata Harian & Puncak (Slate) -->
-            <div class="bg-gradient-to-br from-slate-50 to-slate-100/40 p-4 rounded-2xl border border-slate-200 shadow-xs hover:shadow-sm transition-all">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 border-t-2 border-t-slate-400 shadow-2xs transition-colors">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] uppercase font-bold text-slate-600 tracking-wider">Rata-rata &amp; Puncak</span>
-                    <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">TREN</span>
+                    <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">TREN</span>
                 </div>
                 <div class="flex items-baseline gap-1 mt-2">
                     <span id="kpiRataRata" class="text-2xl font-black text-slate-800 font-mono tracking-tight">

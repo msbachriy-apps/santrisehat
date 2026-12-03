@@ -163,9 +163,9 @@
                                    id="username" 
                                    name="username" 
                                    value="{{ (session('just_logged_out') || session('success')) ? '' : old('username') }}" 
-                                   @if(session('just_logged_out') || session('success')) readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" @endif
                                    required 
                                    autocomplete="off"
+                                   autocorrect="off"
                                    autocapitalize="none"
                                    spellcheck="false"
                                    placeholder="Masukkan username petugas" 
@@ -186,7 +186,6 @@
                                    id="password" 
                                    name="password" 
                                    value=""
-                                   @if(session('just_logged_out') || session('success')) readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" @endif
                                    required 
                                    autocomplete="new-password"
                                    placeholder="••••••••" 
@@ -251,43 +250,42 @@
 </div>
 
 <script>
-// Logika Reset Form & Cegah Autofill Browser Saat Baru Logout
+// Logika Reset Form & Proteksi Double Submit
 document.addEventListener('DOMContentLoaded', function() {
-    const loginForm = document.querySelector('form');
+    const loginForm = document.getElementById('login-form');
+    const submitBtn = document.getElementById('btn-login-submit');
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
 
-    @if(session('just_logged_out') || session('success'))
-        function wipeCredentials() {
-            if (loginForm) {
-                loginForm.reset();
-            }
-            if (usernameInput) {
-                usernameInput.value = '';
-                usernameInput.setAttribute('autocomplete', 'off');
-                usernameInput.removeAttribute('readonly');
-            }
-            if (passwordInput) {
-                passwordInput.value = '';
-                passwordInput.setAttribute('autocomplete', 'new-password');
-                passwordInput.removeAttribute('readonly');
-            }
-        }
+    if (loginForm && submitBtn) {
+        loginForm.addEventListener('submit', function() {
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+        });
+    }
 
-        wipeCredentials();
-        setTimeout(wipeCredentials, 60);
-        setTimeout(wipeCredentials, 250);
-        setTimeout(wipeCredentials, 600);
+    @if(session('just_logged_out') || session('success'))
+        if (usernameInput && document.activeElement !== usernameInput) {
+            usernameInput.value = '';
+        }
+        if (passwordInput && document.activeElement !== passwordInput) {
+            passwordInput.value = '';
+        }
     @endif
 });
 
 // Bersihkan juga bila pengguna kembali via navigasi browser (bfcache)
 window.addEventListener('pageshow', function(event) {
+    const submitBtn = document.getElementById('btn-login-submit');
+    if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+    }
     @if(session('just_logged_out') || session('success'))
         const usernameInput = document.getElementById('username');
         const passwordInput = document.getElementById('password');
-        if (usernameInput) usernameInput.value = '';
-        if (passwordInput) passwordInput.value = '';
+        if (usernameInput && document.activeElement !== usernameInput) usernameInput.value = '';
+        if (passwordInput && document.activeElement !== passwordInput) passwordInput.value = '';
     @endif
 });
 

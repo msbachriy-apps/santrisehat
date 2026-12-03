@@ -13,9 +13,9 @@
     </button>
 
     <div class="flex flex-col min-w-0 truncate">
-        <h1 class="text-sm font-bold text-slate-900 leading-tight truncate">
+        <span class="text-sm font-bold text-slate-900 leading-tight truncate">
             {{ $pengaturanKlinik->nama_klinik ?? 'POSKESTREN SANTRISEHAT' }}
-        </h1>
+        </span>
         <div class="flex items-center gap-2 mt-0.5">
             <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 shrink-0">
                 Aktif

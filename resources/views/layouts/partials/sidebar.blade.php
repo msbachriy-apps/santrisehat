@@ -1,6 +1,6 @@
 <!-- Sidebar Brand Header -->
 <div class="sidebar-brand-header h-16 flex items-center px-6 bg-slate-950/60 border-b border-slate-800 gap-3 m-0 overflow-hidden shrink-0">
-    <div onclick="if(isSidebarCollapsed()) toggleSidebar()" class="flex items-center gap-3 cursor-pointer overflow-hidden">
+    <button type="button" onclick="if(isSidebarCollapsed()) toggleSidebar()" aria-label="Buka atau Tutup Sidebar" class="flex items-center gap-3 cursor-pointer overflow-hidden text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-xl">
         @if(isset($pengaturanKlinik->logo) && $pengaturanKlinik->logo && \Illuminate\Support\Facades\Storage::disk('public')->exists($pengaturanKlinik->logo))
             <img src="{{ \Illuminate\Support\Facades\Storage::url($pengaturanKlinik->logo) }}" alt="Logo" class="w-9 h-9 rounded-xl object-contain bg-white p-0.5 shadow-lg shadow-blue-500/20 shrink-0">
         @else
@@ -12,11 +12,12 @@
             <span class="font-bold text-white text-base tracking-tight leading-tight truncate">SANTRISEHAT</span>
             <span class="text-[10px] text-blue-400 font-medium tracking-wide uppercase">Poskestren V2</span>
         </div>
-    </div>
+    </button>
     <!-- Desktop Collapse Button inside Sidebar Header -->
     <button type="button" 
             onclick="toggleSidebar()" 
             class="sidebar-hide-on-collapse p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors ml-auto focus:outline-none cursor-pointer" 
+            aria-label="Kecilkan Sidebar"
             title="Kecilkan Sidebar">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
@@ -27,7 +28,7 @@
 <!-- Role Badge Info -->
 <a href="{{ route('profil.index') }}" title="Pengaturan Profil Akun Saya" class="sidebar-user-card px-5 py-3.5 mx-3 mt-3 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/50 flex items-center justify-between transition-colors group shrink-0">
     <div class="flex items-center gap-2.5 overflow-hidden">
-        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></div>
+        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></div>
         <div class="sidebar-hide-on-collapse truncate">
             <p class="text-xs font-semibold text-white truncate leading-none group-hover:text-blue-400 transition-colors">{{ $currentUser?->nama_lengkap ?? 'Administrator' }}</p>
             <p class="text-[10px] text-slate-400 mt-1 uppercase font-medium tracking-wider">{{ $userRole }}</p>

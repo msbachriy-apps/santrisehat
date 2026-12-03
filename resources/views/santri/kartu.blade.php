@@ -31,7 +31,7 @@
 
     <style>
     /* ============================================================
-       KARTU SANTRI SEHAT — CR80 STANDARD (ULTRA HD QUALITY)
+       KARTU SANTRI SEHAT - CR80 STANDARD (ULTRA HD QUALITY)
        Senior Frontend & UI/UX Specialist Standard
     ============================================================ */
     :root {

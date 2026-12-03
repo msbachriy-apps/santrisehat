@@ -932,7 +932,7 @@
         });
 
         if (!hasItems) {
-            alert('Silakan pilih minimal 1 item obat sebelum melakukan penyerahan.');
+            (window.showAppAlert || alert)('Silakan pilih minimal 1 item obat sebelum melakukan penyerahan.', 'warning');
             return;
         }
 

@@ -21,7 +21,8 @@
                 <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                <span class="truncate">History Pendaftaran</span>
+                <span class="truncate sm:hidden">History</span>
+                <span class="hidden sm:inline truncate">History Seluruh Pendaftaran</span>
             </a>
             <button type="button" onclick="bukaModalPendaftaran()" class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-semibold rounded-xl shadow-sm shadow-blue-500/20 transition-all cursor-pointer text-center">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -799,7 +800,7 @@
 
                 if (selectedService === 'RAWAT_JALAN' && currentSantriStatusHariIni && currentSantriStatusHariIni.is_rawat_inap_aktif) {
                     e.preventDefault();
-                    alert(currentSantriStatusHariIni.message || 'Santri masih berstatus pasien aktif di Rawat Inap. Selesaikan proses rawat inap terlebih dahulu.');
+                    (window.showAppAlert || alert)(currentSantriStatusHariIni.message || 'Santri masih berstatus pasien aktif di Rawat Inap. Selesaikan proses rawat inap terlebih dahulu.', 'warning');
                     return false;
                 }
             });
@@ -840,7 +841,7 @@
         reader.innerHTML = '<div class="text-center py-8 text-white"><div class="inline-block animate-spin w-7 h-7 border-2 border-emerald-500 border-t-transparent rounded-full mb-2"></div><div class="text-xs text-slate-300">Menghubungkan kamera & mengaktifkan autofokus...</div></div>';
 
         if (typeof Html5Qrcode === 'undefined') {
-            alert('Modul kamera sedang dimuat, silakan coba sesaat lagi.');
+            (window.showAppAlert || alert)('Modul kamera sedang dimuat, silakan coba sesaat lagi.', 'warning');
             return;
         }
 
@@ -876,7 +877,7 @@
         } catch (err) {
             console.error("Camera error:", err);
             isCreateScannerActive = false;
-            alert("Tidak dapat mengakses kamera. Pastikan izin kamera telah diberikan.");
+            (window.showAppAlert || alert)("Tidak dapat mengakses kamera. Pastikan izin kamera telah diberikan.", 'error');
             closeQrScannerModal();
         }
     }
@@ -978,11 +979,11 @@
                 if (list && list.length > 0) {
                     selectSantri(list[0]);
                 } else {
-                    alert(`Data santri dengan QR Code/NIS: ${clean} tidak ditemukan.`);
+                    (window.showAppAlert || alert)(`Data santri dengan QR Code/NIS: ${clean} tidak ditemukan.`, 'warning');
                 }
             })
             .catch(() => {
-                alert('Gagal mencari data santri.');
+                (window.showAppAlert || alert)('Gagal mencari data santri.', 'error');
             });
     }
 

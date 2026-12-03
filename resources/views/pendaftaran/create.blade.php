@@ -1152,7 +1152,7 @@
 
             if (selectedService === 'RAWAT_JALAN' && currentSantriStatusHariIni && currentSantriStatusHariIni.is_rawat_inap_aktif) {
                 e.preventDefault();
-                alert(currentSantriStatusHariIni.message || 'Santri masih berstatus pasien aktif di Rawat Inap. Selesaikan proses rawat inap terlebih dahulu.');
+                (window.showAppAlert || alert)(currentSantriStatusHariIni.message || 'Santri masih berstatus pasien aktif di Rawat Inap. Selesaikan proses rawat inap terlebih dahulu.', 'warning');
                 return false;
             }
         });
@@ -1288,7 +1288,7 @@
         reader.innerHTML = '<div class="text-center py-8 text-white"><div class="inline-block animate-spin w-7 h-7 border-2 border-emerald-500 border-t-transparent rounded-full mb-2"></div><div class="text-xs text-slate-300">Menghubungkan kamera & mengaktifkan autofokus...</div></div>';
 
         if (typeof Html5Qrcode === 'undefined') {
-            alert('Modul kamera sedang dimuat, silakan coba sesaat lagi.');
+            (window.showAppAlert || alert)('Modul kamera sedang dimuat, silakan coba sesaat lagi.', 'warning');
             return;
         }
 
@@ -1324,7 +1324,7 @@
         } catch (err) {
             console.error("Camera error:", err);
             isCreateScannerActive = false;
-            alert("Tidak dapat mengakses kamera. Pastikan izin kamera telah diberikan.");
+            (window.showAppAlert || alert)("Tidak dapat mengakses kamera. Pastikan izin kamera telah diberikan.", 'error');
             closeQrScannerModal();
         }
     }
@@ -1426,11 +1426,11 @@
                 if (list && list.length > 0) {
                     selectSantri(list[0]);
                 } else {
-                    alert(`Data santri dengan QR Code/NIS: ${clean} tidak ditemukan.`);
+                    (window.showAppAlert || alert)(`Data santri dengan QR Code/NIS: ${clean} tidak ditemukan.`, 'warning');
                 }
             })
             .catch(() => {
-                alert('Gagal mencari data santri.');
+                (window.showAppAlert || alert)('Gagal mencari data santri.', 'error');
             });
     }
 
