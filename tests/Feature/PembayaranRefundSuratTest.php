@@ -450,4 +450,40 @@ class PembayaranRefundSuratTest extends TestCase
         ]);
         $unauthorizedResponse->assertStatus(403);
     }
+
+    public function test_refund_buttons_hidden_and_double_refund_blocked_when_already_refunded(): void
+    {
+        /** @var Pembayaran $pembayaran */
+        $pembayaran = Pembayaran::create([
+            'no_pembayaran' => 'INV-20261021-0099',
+            'id_pendaftaran' => $this->pendaftaran->id_pendaftaran,
+            'biaya_pendaftaran' => 0.00,
+            'biaya_surat' => 10000.00,
+            'grand_total' => 10000.00,
+            'total_bayar' => 10000.00,
+            'status' => 'REFUND',
+            'catatan' => '[REFUND OTOMATIS KARENA SURAT DIBATALKAN]',
+            'kasir' => $this->kasir->id_user,
+        ]);
+
+        PembayaranDetail::create([
+            'id_pembayaran' => $pembayaran->id_pembayaran,
+            'nama_biaya' => 'Biaya Administrasi Surat Resmi',
+            'qty' => 1,
+            'harga' => 10000.00,
+            'subtotal' => 10000.00,
+            'keterangan' => 'SURAT',
+        ]);
+
+        $showResponse = $this->actingAs($this->kasir)->get(route('pembayaran.show', $pembayaran->id_pembayaran));
+        $showResponse->assertStatus(200);
+        $showResponse->assertSee('DIBATALKAN / REFUND');
+        $showResponse->assertDontSee('openModalRefundSurat()');
+
+        $doubleRefundResponse = $this->actingAs($this->kasir)->post(route('pembayaran.refund_surat', $pembayaran->id_pembayaran), [
+            'nominal_refund' => 10000.00,
+            'alasan' => 'Mencoba refund ganda',
+        ]);
+        $doubleRefundResponse->assertSessionHasErrors(['nominal_refund']);
+    }
 }

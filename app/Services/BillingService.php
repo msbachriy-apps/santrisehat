@@ -870,6 +870,13 @@ class BillingService
                 ]);
             }
 
+            if (in_array(strtoupper((string) $pembayaran->status), ['REFUND', 'BATAL'], true)
+                || str_contains((string) $pembayaran->catatan, 'REFUND OTOMATIS')) {
+                throw ValidationException::withMessages([
+                    'nominal_refund' => 'Tagihan ini sudah berstatus REFUND / BATAL dan tidak dapat direfund ulang.',
+                ]);
+            }
+
             $currentBiayaSurat = (float) $pembayaran->biaya_surat;
             $suratDetails = PembayaranDetail::query()
                 ->where('id_pembayaran', $pembayaran->id_pembayaran)

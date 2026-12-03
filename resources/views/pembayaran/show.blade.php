@@ -10,8 +10,11 @@
     $biayaSuratVal = (float)$pembayaran->biaya_surat;
     $suratSubtotalVal = $suratDetail ? (float)$suratDetail->subtotal : 0;
     $maxSuratRefund = max($biayaSuratVal, $suratSubtotalVal);
-    $hasSuratRefundable = $maxSuratRefund > 0;
-    $isRefundDone = str_contains((string)$pembayaran->catatan, 'REFUND SURAT') || ($suratDetail && str_contains((string)$suratDetail->nama_biaya, 'REFUND'));
+    $isRefundDone = in_array(strtoupper((string) $pembayaran->status), ['REFUND', 'BATAL'], true)
+        || str_contains((string) $pembayaran->catatan, 'REFUND SURAT')
+        || str_contains((string) $pembayaran->catatan, 'REFUND OTOMATIS')
+        || ($suratDetail && str_contains((string) $suratDetail->nama_biaya, 'REFUND'));
+    $hasSuratRefundable = $maxSuratRefund > 0 && ! $isRefundDone;
 @endphp
 <div class="w-full space-y-6">
     <!-- Breadcrumb & Top Actions -->
@@ -265,7 +268,7 @@
                                                         Akomodasi &amp; sewa tempat tidur rawat inap
                                                     @elseif($det->keterangan === 'SURAT')
                                                         Administrasi penerbitan surat resmi klinik
-                                                        @if((float)$det->subtotal > 0)
+                                                        @if((float)$det->subtotal > 0 && ! $isRefundDone)
                                                             <button type="button" onclick="openModalRefundSurat()" class="ml-2 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:text-amber-900 underline cursor-pointer" title="Refund biaya surat">
                                                                 (Refund Biaya Surat)
                                                             </button>
@@ -717,13 +720,12 @@
 @if($hasSuratRefundable)
 <!-- Modal Refund Biaya Surat -->
 <div id="modalRefundSurat" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+    <div class="relative flex min-h-full items-center justify-center p-4">
         <!-- Background backdrop -->
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalRefundSurat()"></div>
-        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="fixed inset-0 z-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeModalRefundSurat()"></div>
 
-        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-slate-200">
-            <form method="POST" action="{{ route('pembayaran.refund_surat', $pembayaran->id_pembayaran) }}" id="formRefundSurat">
+        <div class="relative z-10 w-full max-w-lg bg-white rounded-2xl text-left overflow-hidden shadow-2xl border border-slate-200 my-auto">
+            <form method="POST" action="{{ route('pembayaran.refund_surat', $pembayaran->id_pembayaran) }}" id="formRefundSurat" onsubmit="return confirm('Apakah Anda yakin ingin memproses refund biaya surat ini? Surat izin/rujukan akan otomatis dibatalkan.')">
                 @csrf
                 <div class="bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-4 text-white">
                     <div class="flex items-center justify-between">
@@ -816,7 +818,7 @@
                     <button type="button" onclick="closeModalRefundSurat()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-100 transition cursor-pointer">
                         Tutup / Batal
                     </button>
-                    <button type="submit" onclick="return confirm('Apakah Anda yakin ingin memproses refund biaya surat ini? Surat izin/rujukan akan otomatis dibatalkan.')" class="px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-sm transition cursor-pointer">
+                    <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-sm transition cursor-pointer">
                         Proses Refund &amp; Batalkan Surat
                     </button>
                 </div>
