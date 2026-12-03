@@ -478,6 +478,7 @@ class PembayaranRefundSuratTest extends TestCase
         $showResponse = $this->actingAs($this->kasir)->get(route('pembayaran.show', $pembayaran->id_pembayaran));
         $showResponse->assertStatus(200);
         $showResponse->assertSee('DIBATALKAN / REFUND');
+        $showResponse->assertSee('Sudah Direfund');
         $showResponse->assertDontSee('openModalRefundSurat()');
 
         $doubleRefundResponse = $this->actingAs($this->kasir)->post(route('pembayaran.refund_surat', $pembayaran->id_pembayaran), [
@@ -485,5 +486,78 @@ class PembayaranRefundSuratTest extends TestCase
             'alasan' => 'Mencoba refund ganda',
         ]);
         $doubleRefundResponse->assertSessionHasErrors(['nominal_refund']);
+    }
+
+    public function test_refund_button_disabled_when_belum_lunas_and_active_only_when_lunas_not_refunded(): void
+    {
+        /** @var Surat $surat */
+        $surat = Surat::create([
+            'no_surat' => 'SKP-20261021-0101',
+            'asal_data' => 'PEMERIKSAAN',
+            'id_santri' => $this->santri->id_santri,
+            'id_pemeriksaan' => $this->pemeriksaan->id_pemeriksaan,
+            'jenis_surat' => 'PULANG',
+            'tujuan' => 'Rumah Orang Tua',
+            'status' => 'DISETUJUI',
+            'tanggal_surat' => Carbon::now('Asia/Jakarta'),
+            'dibuat_oleh' => $this->kasir->id_user,
+            'created_by' => $this->kasir->id_user,
+        ]);
+
+        // 1. Tagihan BELUM_LUNAS dengan biaya surat > 0 -> tombol refund tampil nonaktif (disabled), modal tidak dirender
+        /** @var Pembayaran $belumLunas */
+        $belumLunas = Pembayaran::create([
+            'no_pembayaran' => 'INV-20261021-0101',
+            'id_pendaftaran' => $this->pendaftaran->id_pendaftaran,
+            'id_pemeriksaan' => $this->pemeriksaan->id_pemeriksaan,
+            'id_surat' => $surat->id_surat,
+            'biaya_pendaftaran' => 5000.00,
+            'biaya_surat' => 5000.00,
+            'grand_total' => 10000.00,
+            'total_bayar' => 0.00,
+            'status' => PembayaranStatus::BelumLunas->value,
+        ]);
+
+        PembayaranDetail::create([
+            'id_pembayaran' => $belumLunas->id_pembayaran,
+            'nama_biaya' => 'Biaya Penerbitan Surat Resmi (1 Dokumen)',
+            'qty' => 1,
+            'harga' => 5000.00,
+            'subtotal' => 5000.00,
+            'keterangan' => 'SURAT',
+        ]);
+
+        $resBelumLunas = $this->actingAs($this->kasir)->get(route('pembayaran.show', $belumLunas->id_pembayaran));
+        $resBelumLunas->assertStatus(200);
+        $resBelumLunas->assertSee('Refund Biaya Surat');
+        $resBelumLunas->assertSee('Refund hanya dapat dilakukan setelah tagihan dibayar (LUNAS).');
+        $resBelumLunas->assertSee('aria-disabled="true"', false);
+        $resBelumLunas->assertDontSee('openModalRefundSurat()');
+        $resBelumLunas->assertDontSee('DIBATALKAN / REFUND');
+
+        // 2. Tagihan LUNAS (belum direfund) -> tombol refund aktif dan modal tersedia
+        $belumLunas->update([
+            'status' => PembayaranStatus::Lunas->value,
+            'total_bayar' => 10000.00,
+            'tanggal_bayar' => Carbon::now('Asia/Jakarta'),
+            'kasir' => $this->kasir->id_user,
+        ]);
+
+        $resLunas = $this->actingAs($this->kasir)->get(route('pembayaran.show', $belumLunas->id_pembayaran));
+        $resLunas->assertStatus(200);
+        $resLunas->assertSee('openModalRefundSurat()');
+        $resLunas->assertSee('Refund Biaya Surat (Batal Pulang)');
+
+        // 3. Tagihan LUNAS setelah refund sebagian surat (catatan REFUND SURAT, biaya_surat = 0) -> tombol refund nonaktif
+        $this->actingAs($this->kasir)->post(route('pembayaran.refund_surat', $belumLunas->id_pembayaran), [
+            'nominal_refund' => 5000.00,
+            'alasan' => 'Pasien batal pulang',
+        ])->assertRedirect();
+
+        $resAfterRefund = $this->actingAs($this->kasir)->get(route('pembayaran.show', $belumLunas->id_pembayaran));
+        $resAfterRefund->assertStatus(200);
+        $resAfterRefund->assertSee('Refund Biaya Surat (Sudah Direfund)');
+        $resAfterRefund->assertSee('DIBATALKAN / REFUND');
+        $resAfterRefund->assertDontSee('openModalRefundSurat()');
     }
 }

@@ -16,7 +16,7 @@
                 <span class="text-blue-600 font-medium">Edit Santri</span>
             </nav>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Perbarui Data Santri</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Memperbarui informasi santri {{ $santri->nama }} (NIS: {{ $santri->no_induk ?? $santri->id_santri }} &bull; No. RM: {{ $santri->no_rm ?? '-' }}).</p>
+            <p class="text-xs text-slate-500 mt-0.5">Memperbarui informasi santri {{ $santri->nama }} (NIS: {{ $santri->nis_label }} &bull; No. RM: {{ $santri->no_rm ?? '-' }}).</p>
         </div>
         <a href="{{ route('santri.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 shadow-sm transition-all">
             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

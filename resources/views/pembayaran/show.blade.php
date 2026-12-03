@@ -10,11 +10,16 @@
     $biayaSuratVal = (float)$pembayaran->biaya_surat;
     $suratSubtotalVal = $suratDetail ? (float)$suratDetail->subtotal : 0;
     $maxSuratRefund = max($biayaSuratVal, $suratSubtotalVal);
+    $hasSuratComponent = $suratDetail !== null || $maxSuratRefund > 0;
+    $isPaid = strtoupper((string) $pembayaran->status) === 'LUNAS';
     $isRefundDone = in_array(strtoupper((string) $pembayaran->status), ['REFUND', 'BATAL'], true)
         || str_contains((string) $pembayaran->catatan, 'REFUND SURAT')
         || str_contains((string) $pembayaran->catatan, 'REFUND OTOMATIS')
         || ($suratDetail && str_contains((string) $suratDetail->nama_biaya, 'REFUND'));
-    $hasSuratRefundable = $maxSuratRefund > 0 && ! $isRefundDone;
+    $canRefundSurat = $maxSuratRefund > 0 && $isPaid && ! $isRefundDone;
+    $refundDisabledReason = $isRefundDone
+        ? 'Refund biaya surat sudah dilakukan.'
+        : 'Refund hanya dapat dilakukan setelah tagihan dibayar (LUNAS).';
 @endphp
 <div class="w-full space-y-6">
     <!-- Breadcrumb & Top Actions -->
@@ -64,13 +69,22 @@
             </button>
             @endif
 
-            @if($hasSuratRefundable)
-            <button type="button" onclick="openModalRefundSurat()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg shadow-xs transition cursor-pointer" title="Pengembalian biaya surat jika pasien batal pulang atau surat dibatalkan">
-                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>
-                </svg>
-                <span>Refund Biaya Surat</span>
-            </button>
+            @if($hasSuratComponent)
+                @if($canRefundSurat)
+                <button type="button" onclick="openModalRefundSurat()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg shadow-xs transition cursor-pointer" title="Pengembalian biaya surat jika pasien batal pulang atau surat dibatalkan">
+                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>
+                    </svg>
+                    <span>Refund Biaya Surat</span>
+                </button>
+                @else
+                <button type="button" disabled class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded-lg cursor-not-allowed" title="{{ $refundDisabledReason }}" aria-disabled="true">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>
+                    </svg>
+                    <span>{{ $isRefundDone ? 'Sudah Direfund' : 'Refund Biaya Surat' }}</span>
+                </button>
+                @endif
             @endif
 
             @if($pembayaran->status === 'LUNAS')
@@ -197,7 +211,7 @@
                         <h2 class="text-lg font-bold text-slate-900 mt-2">{{ $pembayaran->pendaftaran->santri->nama ?? 'Nama Santri Tidak Diketahui' }}</h2>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 mt-3 text-xs text-slate-600">
                             <div><span class="text-slate-400">No. RM:</span> <span class="font-semibold text-slate-800">{{ $pembayaran->pendaftaran->santri->no_rm ?? '-' }}</span></div>
-                            <div><span class="text-slate-400">NIS:</span> <span class="font-semibold text-slate-800">{{ $pembayaran->pendaftaran->santri->no_induk ?? '-' }}</span></div>
+                            <div><span class="text-slate-400">NIS:</span> <span class="font-semibold text-slate-800">{{ $pembayaran->pendaftaran->santri?->nis_label ?? '-' }}</span></div>
                             <div><span class="text-slate-400">Asrama:</span> <span class="font-semibold text-slate-800">{{ $pembayaran->pendaftaran->santri->asrama ?? '-' }} ({{ $pembayaran->pendaftaran->santri->kamar ?? '-' }})</span></div>
                             <div><span class="text-slate-400">No. Reg:</span> <span class="font-mono text-slate-700">{{ $pembayaran->pendaftaran->no_pendaftaran ?? '-' }}</span></div>
                             <div><span class="text-slate-400">Poli / Layanan:</span> <span class="font-semibold text-slate-800">{{ $pembayaran->pendaftaran->jenis_pelayanan ?? 'POLIKLINIK' }}</span></div>
@@ -268,14 +282,18 @@
                                                         Akomodasi &amp; sewa tempat tidur rawat inap
                                                     @elseif($det->keterangan === 'SURAT')
                                                         Administrasi penerbitan surat resmi klinik
-                                                        @if((float)$det->subtotal > 0 && ! $isRefundDone)
+                                                        @if($canRefundSurat && (float)$det->subtotal > 0)
                                                             <button type="button" onclick="openModalRefundSurat()" class="ml-2 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:text-amber-900 underline cursor-pointer" title="Refund biaya surat">
                                                                 (Refund Biaya Surat)
                                                             </button>
-                                                        @else
+                                                        @elseif($isRefundDone || (float)$det->subtotal <= 0)
                                                             <span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
                                                                 DIBATALKAN / REFUND
                                                             </span>
+                                                        @else
+                                                            <button type="button" disabled class="ml-2 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 cursor-not-allowed" title="{{ $refundDisabledReason }}" aria-disabled="true">
+                                                                (Refund Biaya Surat)
+                                                            </button>
                                                         @endif
                                                     @elseif($det->keterangan === 'OBAT_BANGSAL')
                                                         Pemakaian terapi &amp; obat bangsal rawat inap
@@ -460,13 +478,22 @@
                     Cetak Nota / Kuitansi
                 </a>
 
-                @if($hasSuratRefundable)
-                <button type="button" onclick="openModalRefundSurat()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg shadow-xs transition cursor-pointer" title="Pengembalian biaya surat jika pasien batal pulang atau surat dibatalkan">
-                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>
-                    </svg>
-                    Refund Biaya Surat (Batal Pulang)
-                </button>
+                @if($hasSuratComponent)
+                    @if($canRefundSurat)
+                    <button type="button" onclick="openModalRefundSurat()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg shadow-xs transition cursor-pointer" title="Pengembalian biaya surat jika pasien batal pulang atau surat dibatalkan">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>
+                        </svg>
+                        Refund Biaya Surat (Batal Pulang)
+                    </button>
+                    @else
+                    <button type="button" disabled class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 rounded-lg cursor-not-allowed" title="{{ $refundDisabledReason }}" aria-disabled="true">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/>
+                        </svg>
+                        {{ $isRefundDone ? 'Refund Biaya Surat (Sudah Direfund)' : 'Refund Biaya Surat' }}
+                    </button>
+                    @endif
                 @endif
             </div>
             @else
@@ -717,7 +744,7 @@
     </div>
 </div>
 
-@if($hasSuratRefundable)
+@if($canRefundSurat)
 <!-- Modal Refund Biaya Surat -->
 <div id="modalRefundSurat" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
     <div class="relative flex min-h-full items-center justify-center p-4">

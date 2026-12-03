@@ -289,7 +289,7 @@
                         <td class="py-3.5 px-4">
                             @if($pb->pendaftaran && $pb->pendaftaran->santri)
                                 <div class="font-semibold text-slate-900">{{ $pb->pendaftaran->santri->nama }}</div>
-                                <div class="text-[11px] text-slate-500">RM: {{ $pb->pendaftaran->santri->no_rm ?? '-' }} | NIS: {{ $pb->pendaftaran->santri->no_induk ?? '-' }}</div>
+                                <div class="text-[11px] text-slate-500">RM: {{ $pb->pendaftaran->santri->no_rm ?? '-' }} | NIS: {{ $pb->pendaftaran->santri?->nis_label ?? '-' }}</div>
                             @else
                                 <span class="text-slate-400 italic">Data pasien tidak terhubung</span>
                             @endif

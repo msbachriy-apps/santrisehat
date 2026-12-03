@@ -80,7 +80,7 @@
                             <h4 id="preview-nama" class="font-bold text-slate-900 text-sm">{{ $selectedSantri?->nama ?? '-' }}</h4>
                             <p class="text-[11px] text-slate-500">
                                 <span id="preview-id" class="hidden">{{ $selectedSantri?->id_santri ?? '-' }}</span>
-                                NIS: <span id="preview-nis" class="font-mono font-bold text-slate-800">{{ $selectedSantri?->no_induk ?? $selectedSantri?->id_santri ?? '-' }}</span> &bull; 
+                                NIS: <span id="preview-nis" class="font-mono font-bold text-slate-800">{{ $selectedSantri?->nis_label ?? '-' }}</span> &bull; 
                                 No. RM: <span id="preview-no-rm" class="font-semibold text-blue-700">{{ $selectedSantri?->no_rm ?? '-' }}</span>
                             </p>
                         </div>
@@ -372,7 +372,7 @@
                         <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/60 flex-shrink-0">RM: ${escapeHtml(item.no_rm || '-')}</span>
                     </div>
                     <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
-                        <span>NIS: ${escapeHtml(item.no_induk || '-')}</span>
+                        <span>NIS: ${escapeHtml(item.nis_label || item.no_induk || (item.tipe_pasien === 'UMUM' ? 'Pasien Umum' : 'Belum ada NIS'))}</span>
                         <span>&bull;</span>
                         <span>Asrama: ${escapeHtml(item.asrama || '-')} (${escapeHtml(item.kamar || '-')})</span>
                         <span>&bull;</span>
@@ -553,7 +553,7 @@
         document.getElementById('preview-nama').innerText = item.nama;
         document.getElementById('preview-id').innerText = item.id_santri;
         document.getElementById('preview-no-rm').innerText = item.no_rm || '-';
-        document.getElementById('preview-nis').innerText = item.no_induk || '-';
+        document.getElementById('preview-nis').innerText = item.nis_label || item.no_induk || (item.tipe_pasien === 'UMUM' ? 'Pasien Umum' : 'Belum ada NIS');
         document.getElementById('preview-asrama').innerText = `${item.asrama || '-'} (${item.kamar || '-'})`;
         document.getElementById('preview-kelas').innerText = `${item.kelas || '-'} / ${item.sekolah || '-'}`;
         document.getElementById('preview-status').innerText = item.status || 'AKTIF';

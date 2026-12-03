@@ -137,7 +137,7 @@
                 <tr class="py-1">
                     <td class="text-slate-500 py-1 whitespace-nowrap">No. Induk / No. RM</td>
                     <td class="w-px whitespace-nowrap pr-2">:</td>
-                    <td class="font-mono">{{ $surat->santri->no_induk ?? '-' }} / {{ $surat->santri->no_rm ?? '-' }}</td>
+                    <td class="font-mono">{{ $surat->santri?->nis_label ?? '-' }} / {{ $surat->santri->no_rm ?? '-' }}</td>
                 </tr>
                 <tr class="py-1">
                     <td class="text-slate-500 py-1 whitespace-nowrap">Asrama / Kamar</td>

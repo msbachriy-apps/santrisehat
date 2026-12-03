@@ -101,7 +101,7 @@
                     <div class="text-xs text-slate-500 mt-1 flex items-center gap-2.5 flex-wrap">
                         <span class="font-mono font-bold text-slate-700">RM: {{ $rawatInap->santri->no_rm ?? '-' }}</span>
                         <span class="text-slate-300">&bull;</span>
-                        <span>NIS: <strong class="text-slate-700 font-mono">{{ $rawatInap->santri->no_induk ?? $rawatInap->id_santri }}</strong></span>
+                        <span>NIS: <strong class="text-slate-700 font-mono">{{ $rawatInap->santri?->nis_label ?? '-' }}</strong></span>
                         <span class="text-slate-300">&bull;</span>
                         <span>Asrama: <strong class="text-slate-700">{{ $rawatInap->santri->asrama ?? '-' }}</strong> ({{ $rawatInap->santri->kamar ?? '-' }})</span>
                     </div>

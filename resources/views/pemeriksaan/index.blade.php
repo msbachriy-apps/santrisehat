@@ -208,7 +208,7 @@
                             </td>
                             <td class="py-3.5 px-4 font-mono text-slate-600 whitespace-nowrap">
                                 <div>{{ $item->santri->no_rm ?? '-' }}</div>
-                                <div class="text-[10px] text-slate-400">NIS: {{ $item->santri->no_induk ?? $item->santri->id_santri }}</div>
+                                <div class="text-[10px] text-slate-400">NIS: {{ $item->santri?->nis_label ?? '-' }}</div>
                             </td>
                             <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">
                                 <div>{{ $item->santri->asrama ?? '-' }}</div>

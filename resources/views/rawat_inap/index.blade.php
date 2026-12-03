@@ -205,7 +205,7 @@
                                     {{ $pt->santri->nama ?? '-' }}
                                 </a>
                                 <div class="text-[11px] text-slate-400 font-mono mt-0.5">
-                                    RM: {{ $pt->santri->no_rm ?? '-' }} &bull; NIS: {{ $pt->santri->no_induk ?? '-' }}
+                                    RM: {{ $pt->santri->no_rm ?? '-' }} &bull; NIS: {{ $pt->santri?->nis_label ?? '-' }}
                                 </div>
                             </td>
 

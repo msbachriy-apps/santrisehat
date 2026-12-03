@@ -602,7 +602,7 @@
                         <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/60 flex-shrink-0">RM: ${escapeHtml(item.no_rm || '-')}</span>
                     </div>
                     <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
-                        <span>NIS: ${escapeHtml(item.no_induk || '-')}</span>
+                        <span>NIS: ${escapeHtml(item.nis_label || item.no_induk || (item.tipe_pasien === 'UMUM' ? 'Pasien Umum' : 'Belum ada NIS'))}</span>
                         <span>&bull;</span>
                         <span>Asrama: ${escapeHtml(item.asrama || '-')} / ${escapeHtml(item.kamar || '-')}</span>
                         <span>&bull;</span>
@@ -654,7 +654,7 @@
         if (noRm) noRm.innerText = item.no_rm || '-';
 
         const nis = document.getElementById('preview-nis');
-        if (nis) nis.innerText = item.no_induk || '-';
+        if (nis) nis.innerText = item.nis_label || item.no_induk || (item.tipe_pasien === 'UMUM' ? 'Pasien Umum' : 'Belum ada NIS');
 
         const asrama = document.getElementById('preview-asrama');
         if (asrama) asrama.innerText = `${item.asrama || '-'} / ${item.kamar || '-'}`;

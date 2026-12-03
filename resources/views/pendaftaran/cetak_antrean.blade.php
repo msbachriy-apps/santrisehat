@@ -206,7 +206,7 @@
             </div>
             <div class="row">
                 <span class="label">NIS:</span>
-                <span class="value">{{ $pendaftaran->santri?->no_induk ?: ($pendaftaran->santri?->id_santri ? $pendaftaran->santri->id_santri . ' (Baru)' : '-') }}</span>
+                <span class="value">{{ $pendaftaran->santri?->nis_label ?? '-' }}</span>
             </div>
             <div class="row">
                 <span class="label">Asrama / Kamar:</span>

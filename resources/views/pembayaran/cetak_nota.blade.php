@@ -202,7 +202,7 @@
             @if($pembayaran->pendaftaran && $pembayaran->pendaftaran->santri)
             <tr>
                 <td class="label">No. RM</td>
-                <td>: {{ $pembayaran->pendaftaran->santri->no_rm ?? '-' }} / {{ $pembayaran->pendaftaran->santri->no_induk ?? '-' }}</td>
+                <td>: {{ $pembayaran->pendaftaran->santri->no_rm ?? '-' }} / {{ $pembayaran->pendaftaran->santri?->nis_label ?? '-' }}</td>
             </tr>
             <tr>
                 <td class="label">Asrama/Kmr</td>

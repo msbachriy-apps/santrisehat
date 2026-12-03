@@ -46,7 +46,7 @@
                     <h4 class="text-base font-bold text-slate-900">{{ $santri->nama ?? '-' }}</h4>
                     <div class="text-xs text-slate-600 mt-1 flex flex-wrap gap-x-4 gap-y-1">
                         <span>No. RM: <strong>{{ $santri->no_rm ?? '-' }}</strong></span>
-                        <span>NIS: <strong>{{ $santri->no_induk ?? '-' }}</strong></span>
+                        <span>NIS: <strong>{{ $santri->nis_label }}</strong></span>
                         <span>Asrama: <strong>{{ $santri->asrama ?? '-' }} (Kamar {{ $santri->kamar ?? '-' }})</strong></span>
                         <span>No. Pendaftaran: <strong class="font-mono">{{ $pendaftaran->no_pendaftaran }}</strong></span>
                     </div>

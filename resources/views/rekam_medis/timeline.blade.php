@@ -51,7 +51,7 @@
                     </span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-2 mt-3 text-xs text-slate-600">
-                    <div><span class="text-slate-400">NIS:</span> <span class="font-bold text-slate-800">{{ $santri->no_induk ?? $santri->id_santri ?? '-' }}</span></div>
+                    <div><span class="text-slate-400">NIS:</span> <span class="font-bold text-slate-800">{{ $santri->nis_label }}</span></div>
                     <div><span class="text-slate-400">Asrama / Kamar:</span> <span class="font-semibold text-slate-800">{{ $santri->asrama ?? '-' }} ({{ $santri->kamar ?? '-' }})</span></div>
                     <div><span class="text-slate-400">Madrasah / Kelas:</span> <span class="font-semibold text-slate-800">{{ $santri->kelas ?? '-' }}</span></div>
                     <div><span class="text-slate-400">Golongan Darah:</span> <span class="font-bold text-rose-600">{{ $santri->golongan_darah ?? '-' }}</span></div>

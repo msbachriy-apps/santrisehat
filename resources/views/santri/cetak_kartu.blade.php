@@ -525,7 +525,7 @@
                 // 2. NIS
                 $nis_raw = $santri->no_induk;
                 $nis_val = !empty($nis_raw) ? $nis_raw : ($santri->id_santri ?? '');
-                $nis_display = !empty($nis_raw) ? $nis_raw : '-';
+                $nis_display = $santri->nis_label;
                 $qrcode_id = "qrcode_" . $idx;
 
                 // 3. NO. RM

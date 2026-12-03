@@ -232,8 +232,8 @@
                                 </div>
                                 <div class="text-[10px] text-slate-400 font-mono mt-0.5">
                                     No. RM: <strong class="text-slate-600">{{ $pendaftaran->santri?->no_rm ?? '-' }}</strong>
-                                    @if($pendaftaran->santri?->no_induk)
-                                        | NIS: {{ $pendaftaran->santri->no_induk }}
+                                    @if($pendaftaran->santri)
+                                        | NIS: {{ $pendaftaran->santri->nis_label }}
                                     @endif
                                 </div>
                             </td>

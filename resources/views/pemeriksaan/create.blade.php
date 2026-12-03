@@ -62,7 +62,7 @@
         <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Identitas Santri</span>
             <p class="text-sm font-bold text-slate-800">{{ $santri->nama ?? '-' }}</p>
-            <p class="text-xs text-slate-500 font-mono">NIS: {{ $santri->no_induk ?? $santri->id_santri ?? '-' }} &bull; {{ $santri->jenis_kelamin_teks }}</p>
+            <p class="text-xs text-slate-500 font-mono">NIS: {{ $santri->nis_label }} &bull; {{ $santri->jenis_kelamin_teks }}</p>
         </div>
         <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">No. Rekam Medis (RM)</span>

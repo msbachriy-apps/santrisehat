@@ -92,7 +92,7 @@
                 </div>
                 <div>
                     <span class="text-slate-400 text-[11px]">NIS (Nomor Induk Santri)</span>
-                    <p class="font-medium text-slate-700 mt-0.5">{{ $pendaftaran->santri?->no_induk ?: '-' }}</p>
+                    <p class="font-medium text-slate-700 mt-0.5">{{ $pendaftaran->santri?->nis_label ?? '-' }}</p>
                 </div>
                 <div>
                     <span class="text-slate-400 text-[11px]">Asrama &bull; Kamar</span>

@@ -207,7 +207,7 @@
                 <tr>
                     <td>NIS / No. RM</td>
                     <td>:</td>
-                    <td>{{ $surat->santri->no_induk ?? '-' }} / {{ $surat->santri->no_rm ?? '-' }}</td>
+                    <td>{{ $surat->santri?->nis_label ?? '-' }} / {{ $surat->santri->no_rm ?? '-' }}</td>
                 </tr>
                 <tr>
                     <td>Asrama / Kamar</td>

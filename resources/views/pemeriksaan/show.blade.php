@@ -169,7 +169,7 @@
                         </div>
                         <div>
                             <span class="text-slate-400 block text-[10px] uppercase font-semibold">NIS</span>
-                            <span class="font-mono text-slate-700">{{ $pemeriksaan->santri->no_induk ?? $pemeriksaan->santri->id_santri ?? '-' }}</span>
+                            <span class="font-mono text-slate-700">{{ $pemeriksaan->santri?->nis_label ?? '-' }}</span>
                         </div>
                     </div>
                     <div>

@@ -44,7 +44,7 @@
         <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Identitas Pasien</span>
             <p class="text-sm font-bold text-slate-800">{{ $pemeriksaan->santri->nama ?? '-' }}</p>
-            <p class="text-xs text-slate-500 font-mono">NIS: {{ $pemeriksaan->santri->no_induk ?? $pemeriksaan->santri->id_santri ?? '-' }} &bull; {{ $pemeriksaan->santri?->jenis_kelamin_teks ?? 'Laki-laki' }}</p>
+            <p class="text-xs text-slate-500 font-mono">NIS: {{ $pemeriksaan->santri?->nis_label ?? '-' }} &bull; {{ $pemeriksaan->santri?->jenis_kelamin_teks ?? 'Laki-laki' }}</p>
         </div>
         <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">No. Rekam Medis & Pendaftaran</span>

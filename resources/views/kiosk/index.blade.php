@@ -1200,7 +1200,7 @@
         $results.innerHTML = list.map((s, i) => {
             const initial = (s.nama || '?').charAt(0).toUpperCase();
             const color = COLORS[i % COLORS.length];
-            const nis = s.no_induk ? `NIS: <b class="text-blue-600 font-mono">${esc(s.no_induk)}</b>` : `ID: <b class="text-blue-600 font-mono">${esc(s.id_santri)}</b>`;
+            const nis = s.no_induk ? `NIS: <b class="text-blue-600 font-mono">${esc(s.no_induk)}</b>` : `<span class="font-semibold text-slate-600">${esc(s.nis_label || (s.tipe_pasien === 'UMUM' ? 'Pasien Umum' : 'Belum ada NIS'))}</span>`;
             const asrama = s.asrama ? ` &bull; Asrama ${esc(s.asrama)}` : '';
             const isActive = (i === activeResultIndex);
 
@@ -1270,7 +1270,7 @@
         document.getElementById('dAvatar').textContent = initial;
         document.getElementById('dAvatar').style.backgroundColor = color;
         document.getElementById('dNama').textContent = s.nama || '-';
-        document.getElementById('dNIS').textContent = s.no_induk || s.id_santri || '-';
+        document.getElementById('dNIS').textContent = s.nis_label || s.no_induk || (s.tipe_pasien === 'UMUM' ? 'Pasien Umum' : 'Belum ada NIS');
         document.getElementById('dRM').textContent = s.no_rm || '-';
 
         const $dStatus = document.getElementById('dStatus');

@@ -70,7 +70,7 @@
         <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Identitas Pasien</span>
             <p class="text-sm font-bold text-slate-800">{{ $santri->nama ?? '-' }}</p>
-            <p class="text-xs text-slate-500 font-mono">RM: {{ $santri->no_rm ?? '-' }} &bull; NIS: {{ $santri->no_induk ?? $santri->id_santri }}</p>
+            <p class="text-xs text-slate-500 font-mono">RM: {{ $santri->no_rm ?? '-' }} &bull; NIS: {{ $santri->nis_label }}</p>
         </div>
         <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Asrama &amp; Kamar</span>

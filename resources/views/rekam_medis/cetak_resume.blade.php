@@ -204,7 +204,7 @@
                     <td><strong>{{ $santri->nama }}</strong></td>
                     <td width="110">NIS</td>
                     <td width="12">:</td>
-                    <td>{{ $santri->no_induk ?: '-' }}</td>
+                    <td>{{ $santri->nis_label }}</td>
                 </tr>
                 <tr>
                     <td>Jenis Kelamin</td>

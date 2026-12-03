@@ -170,4 +170,61 @@ class SantriSeparationTest extends TestCase
         $this->assertSame('Pasien Umum Terlindung', $umum->fresh()->nama);
         $this->assertSame(Santri::TIPE_UMUM, $umum->fresh()->tipe_pasien);
     }
+
+    public function test_nis_label_displays_human_readable_text_instead_of_generated_sis_id(): void
+    {
+        $admin = $this->createAdmin();
+
+        $santriWithNis = Santri::query()->create([
+            'id_santri' => '355627',
+            'no_induk' => '355627',
+            'no_rm' => 'RM-7001',
+            'nama' => 'Santri Punya NIS',
+            'jenis_kelamin' => SantriGender::L,
+            'status' => SantriStatus::Aktif,
+            'tipe_pasien' => Santri::TIPE_SANTRI,
+        ]);
+
+        $santriNoNis = Santri::query()->create([
+            'id_santri' => 'SIS-20261204-0003',
+            'no_induk' => null,
+            'no_rm' => 'RM-7002',
+            'nama' => 'Santri Tanpa NIS',
+            'jenis_kelamin' => SantriGender::L,
+            'status' => SantriStatus::Aktif,
+            'tipe_pasien' => Santri::TIPE_SANTRI,
+        ]);
+
+        $umum = Santri::query()->create([
+            'id_santri' => 'SIS-20261204-0004',
+            'no_induk' => null,
+            'no_rm' => 'RM-7003',
+            'nama' => 'Tamu Umum Tanpa NIS',
+            'jenis_kelamin' => SantriGender::L,
+            'asrama' => 'UMUM',
+            'status' => SantriStatus::Aktif,
+            'tipe_pasien' => Santri::TIPE_UMUM,
+        ]);
+
+        $this->assertSame('355627', $santriWithNis->nis_label);
+        $this->assertSame('Belum ada NIS', $santriNoNis->nis_label);
+        $this->assertSame('Pasien Umum', $umum->nis_label);
+
+        $this->actingAs($admin)
+            ->get(route('santri.show', $santriNoNis->id_santri))
+            ->assertOk()
+            ->assertSee('Belum ada NIS')
+            ->assertDontSee('NIS: SIS-20261204-0003');
+
+        $this->actingAs($admin)
+            ->get(route('santri.show', $umum->id_santri))
+            ->assertOk()
+            ->assertSee('Pasien Umum')
+            ->assertDontSee('NIS: SIS-20261204-0004');
+
+        $this->actingAs($admin)
+            ->getJson(route('santri.search', ['q' => 'RM-7003']))
+            ->assertOk()
+            ->assertJsonPath('0.nis_label', 'Pasien Umum');
+    }
 }

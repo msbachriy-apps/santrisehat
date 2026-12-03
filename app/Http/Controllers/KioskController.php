@@ -145,6 +145,8 @@ class KioskController extends Controller
             return [
                 'id_santri' => $s->id_santri,
                 'no_induk' => $s->no_induk,
+                'nis_label' => $s->nis_label,
+                'tipe_pasien' => $s->tipe_pasien,
                 'no_rm' => $s->no_rm,
                 'nama' => $s->nama,
                 'asrama' => $s->asrama ?? '',
@@ -201,6 +203,8 @@ class KioskController extends Controller
                 'santri' => [
                     'id_santri' => $santri->id_santri,
                     'no_induk' => $santri->no_induk,
+                    'nis_label' => $santri->nis_label,
+                    'tipe_pasien' => $santri->tipe_pasien,
                     'no_rm' => $santri->no_rm,
                     'nama' => $santri->nama,
                     'status' => $statusStr,
@@ -233,6 +237,8 @@ class KioskController extends Controller
             'santri' => [
                 'id_santri' => $santri->id_santri,
                 'no_induk' => $santri->no_induk,
+                'nis_label' => $santri->nis_label,
+                'tipe_pasien' => $santri->tipe_pasien,
                 'no_rm' => $santri->no_rm,
                 'nama' => $santri->nama,
                 'status' => $statusStr,
@@ -608,7 +614,7 @@ class KioskController extends Controller
                     'id_pendaftaran' => $queueData['id_pendaftaran'],
                     'nama' => $santri->nama,
                     'no_rm' => $santri->no_rm,
-                    'no_induk' => $santri->no_induk ?: '-',
+                    'no_induk' => $santri->nis_label,
                     'asrama' => $santri->asrama ?: '-',
                     'kamar' => $santri->kamar ?: '-',
                     'poli' => $poli,

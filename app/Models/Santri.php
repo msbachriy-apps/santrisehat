@@ -40,6 +40,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $kabupaten
  * @property SantriStatus $status
  * @property string $tipe_pasien
+ * @property-read string $nis_label
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -430,6 +431,19 @@ class Santri extends Model
     public function isSantri(): bool
     {
         return ! $this->isUmum();
+    }
+
+    public function getNisLabelAttribute(): string
+    {
+        if (! empty($this->no_induk)) {
+            return (string) $this->no_induk;
+        }
+
+        if ($this->isUmum()) {
+            return 'Pasien Umum';
+        }
+
+        return 'Belum ada NIS';
     }
 
     /**

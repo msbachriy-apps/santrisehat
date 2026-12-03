@@ -155,7 +155,7 @@
                         </td>
                         <td class="py-3 px-4">
                             <div class="font-bold text-slate-900 text-sm">{{ $santri->nama }}</div>
-                            <div class="text-[11px] text-slate-500">NIS: {{ $santri->no_induk ?? '-' }} | {{ $santri->jenis_kelamin_teks }}</div>
+                            <div class="text-[11px] text-slate-500">NIS: {{ $santri->nis_label }} | {{ $santri->jenis_kelamin_teks }}</div>
                         </td>
                         <td class="py-3 px-4 whitespace-nowrap">
                             <div>{{ $santri->asrama ?? '-' }}</div>

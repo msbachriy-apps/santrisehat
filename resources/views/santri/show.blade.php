@@ -16,7 +16,7 @@
                 <span class="text-blue-600 font-medium">Profil Santri</span>
             </nav>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">{{ $santri->nama }}</h1>
-            <p class="text-xs text-slate-500 mt-0.5">NIS: {{ $santri->no_induk ?? $santri->id_santri }} &bull; No. RM: {{ $santri->no_rm ?? '-' }}</p>
+            <p class="text-xs text-slate-500 mt-0.5">NIS: {{ $santri->nis_label }} &bull; No. RM: {{ $santri->no_rm ?? '-' }}</p>
         </div>
         <div class="flex items-center gap-3">
             <a href="{{ route('santri.kartu', $santri->id_santri) }}" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm shadow-emerald-500/20 transition-all" title="Cetak Kartu Pasien dengan QR Code">
@@ -51,7 +51,7 @@
                     {{ strtoupper(substr($santri->nama, 0, 1)) }}
                 </div>
                 <h3 class="text-base font-bold text-slate-900 mt-3">{{ $santri->nama }}</h3>
-                <p class="text-xs text-slate-500 font-mono mt-0.5">NIS: {{ $santri->no_induk ?? $santri->id_santri }}</p>
+                <p class="text-xs text-slate-500 font-mono mt-0.5">NIS: {{ $santri->nis_label }}</p>
 
                 <div class="mt-3 flex items-center justify-center gap-2">
                     @if($santri->status->value === 'AKTIF')
@@ -79,7 +79,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">NIS</span>
-                        <span class="font-semibold text-slate-800">{{ $santri->no_induk ?? $santri->id_santri ?? '-' }}</span>
+                        <span class="font-semibold text-slate-800">{{ $santri->nis_label }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-400">Golongan Darah</span>
