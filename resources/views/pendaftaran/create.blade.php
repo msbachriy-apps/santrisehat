@@ -1306,8 +1306,14 @@
                 },
                 { 
                     fps: 25, 
-                    qrbox: { width: 230, height: 230 },
+                    aspectRatio: 16 / 9,
+                    qrbox: (w, h) => ({
+                        width: Math.max(160, Math.floor(w * 0.72)),
+                        height: Math.max(100, Math.floor(h * 0.72))
+                    }),
                     videoConstraints: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
                         focusMode: "continuous",
                         advanced: [{ focusMode: "continuous" }]
                     }
@@ -1506,10 +1512,31 @@
     #modalQrScanner .scanner-autofocus-box.pulsing {
         animation: focusPulseModal 0.7s ease-out forwards;
     }
-    #modalScannerReader video {
-        border-radius: 0.75rem;
-        object-fit: cover !important;
+    #modalScannerReader {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+    }
+    #modalScannerReader > div {
         width: 100% !important;
+        height: 100% !important;
+    }
+    #modalScannerReader video {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        border-radius: 0.75rem;
+    }
+    #modalScannerReader #qr-shaded-region {
+        display: none !important;
+    }
+    @media (max-width: 767px) {
+        #modalQrScanner {
+            align-items: center !important;
+        }
     }
 </style>
 
@@ -1535,10 +1562,10 @@
             </button>
         </div>
         <div class="p-4 bg-black relative overflow-hidden group">
-            <div id="modalScannerReader" class="w-full min-h-[260px] flex items-center justify-center cursor-pointer" onclick="triggerModalAutofocus(true)" title="Ketuk area kamera untuk memfokuskan lensa"></div>
+            <div id="modalScannerReader" class="w-full aspect-video rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center cursor-pointer" onclick="triggerModalAutofocus(true)" title="Ketuk area kamera untuk memfokuskan lensa"></div>
             <div id="modalAutofocusBox" class="scanner-autofocus-box pointer-events-none"></div>
-            <div class="absolute bottom-6 left-0 right-0 text-center pointer-events-none">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/85 text-emerald-300 text-[11px] font-semibold border border-emerald-500/30 backdrop-blur-sm shadow-md">
+            <div class="absolute bottom-2.5 left-0 right-0 text-center pointer-events-none">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-slate-900/85 text-emerald-300 text-[10px] sm:text-[11px] font-semibold border border-emerald-500/30 backdrop-blur-sm shadow-md">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Autofokus Aktif &bull; Arahkan Kartu
                 </span>
             </div>

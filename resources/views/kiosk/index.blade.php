@@ -99,16 +99,26 @@
         .scanner-viewport {
             position: relative;
             width: 100%;
+            aspect-ratio: 16 / 9;
             background: #090d16;
             overflow: hidden;
         }
         #scannerReader {
+            position: absolute !important;
+            inset: 0 !important;
             width: 100% !important;
-            min-height: 290px;
+            height: 100% !important;
+            min-height: 0 !important;
             background: #090d16;
             border: none !important;
         }
+        #scannerReader > div {
+            width: 100% !important;
+            height: 100% !important;
+        }
         #scannerReader video {
+            position: absolute !important;
+            inset: 0 !important;
             display: block;
             width: 100% !important;
             height: 100% !important;
@@ -128,12 +138,13 @@
         }
         .scanner-focus-frame {
             position: absolute;
-            top: 50%;
+            top: 43%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: min(68%, 220px);
-            aspect-ratio: 1 / 1;
-            border-radius: 1.25rem;
+            width: 64%;
+            max-width: 280px;
+            aspect-ratio: 16 / 9;
+            border-radius: 0.875rem;
             box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.48);
         }
         .scanner-reticle-corner {
@@ -400,7 +411,7 @@
             <!-- ============================================================
                  SCREEN 2: PEMINDAI KAMERA SCANNER (DIPILIH DARI KARTU 1)
                  ============================================================ -->
-            <div id="viewScanner" style="display: none;" class="space-y-4">
+            <div id="viewScanner" style="display: none;" class="my-auto sm:my-0 space-y-4">
                 <!-- Bar Navigasi Kembali -->
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <button type="button" 
@@ -429,8 +440,8 @@
                                 <div class="scanner-laser-beam"></div>
                             </div>
                             <div id="kioskAutofocusBox" class="scanner-autofocus-box"></div>
-                            <div class="absolute bottom-3.5 inset-x-0 flex justify-center px-3">
-                                <span class="px-3 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs text-white/95 text-[11px] font-medium tracking-wide">
+                            <div class="absolute bottom-2 sm:bottom-3 inset-x-0 flex justify-center px-3">
+                                <span class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-950/65 backdrop-blur-xs text-white/95 text-[10px] sm:text-[11px] font-medium tracking-wide">
                                     Arahkan QR kartu ke dalam kotak
                                 </span>
                             </div>
@@ -438,11 +449,11 @@
                     </div>
 
                     <!-- Controls Bar Bersih Bawah Kamera -->
-                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-50 border-t border-slate-200/80">
-                        <div class="flex items-center gap-2">
+                    <div class="flex items-center justify-between gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2.5 bg-slate-50 border-t border-slate-200/80">
+                        <div class="flex items-center gap-1.5 sm:gap-2">
                             <button type="button" 
                                     onclick="triggerCameraAutofocus(true)" 
-                                    class="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/90 shadow-2xs transition cursor-pointer">
+                                    class="min-h-[38px] whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/90 shadow-2xs transition cursor-pointer">
                                 <i class="bi bi-aspect-ratio text-blue-600" aria-hidden="true"></i>
                                 <span>Fokus</span>
                             </button>
@@ -450,14 +461,14 @@
                                     id="btnSwitchCam" 
                                     onclick="switchCamera()" 
                                     style="display: none;"
-                                    class="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/90 shadow-2xs transition cursor-pointer">
+                                    class="min-h-[38px] whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/90 shadow-2xs transition cursor-pointer">
                                 <i class="bi bi-arrow-repeat text-slate-600" aria-hidden="true"></i>
                                 <span>Ganti</span>
                             </button>
                         </div>
                         <button type="button" 
                                 onclick="pilihMenuKiosk('manual')" 
-                                class="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-blue-600 hover:bg-blue-50 text-xs font-bold transition cursor-pointer">
+                                class="min-h-[38px] whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-blue-600 hover:bg-blue-50 text-xs font-bold transition cursor-pointer">
                             <i class="bi bi-keyboard" aria-hidden="true"></i>
                             <span>Ketik Manual</span>
                         </button>
@@ -1409,7 +1420,7 @@
 
         if (hudEl) hudEl.style.display = 'none';
         readerEl.innerHTML = `
-            <div class="p-8 text-center text-slate-300 flex flex-col items-center justify-center min-h-[290px]">
+            <div class="p-6 text-center text-slate-300 flex flex-col items-center justify-center h-full w-full">
                 <div class="inline-block animate-spin w-7 h-7 border-2 border-blue-400 border-t-transparent rounded-full mb-3"></div>
                 <div class="text-sm font-semibold text-white">Mengaktifkan kamera...</div>
                 <div class="text-xs text-slate-400 mt-1">Izinkan akses kamera jika browser meminta izin.</div>
@@ -1456,12 +1467,15 @@
             const scanConfig = {
                 fps: 25,
                 qrbox: function(w, h) {
-                    const minEdge = Math.min(w, h);
-                    const size = Math.floor(minEdge * 0.75);
-                    return { width: Math.max(200, size), height: Math.max(200, size) };
+                    return {
+                        width: Math.max(160, Math.floor(w * 0.72)),
+                        height: Math.max(100, Math.floor(h * 0.72))
+                    };
                 },
-                aspectRatio: 1.33,
+                aspectRatio: 16 / 9,
                 videoConstraints: {
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
                     focusMode: "continuous",
                     advanced: [{ focusMode: "continuous" }]
                 }
@@ -1521,7 +1535,7 @@
         }
 
         readerEl.innerHTML = `
-            <div class="p-6 text-center text-slate-200 flex flex-col items-center justify-center min-h-[290px]">
+            <div class="p-6 text-center text-slate-200 flex flex-col items-center justify-center h-full w-full">
                 <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mb-3">
                     <i class="bi bi-camera-video-off text-2xl"></i>
                 </div>
