@@ -420,17 +420,17 @@ class ObatController extends Controller
     public function import(Request $request, \App\Services\MasterImportService $importService): RedirectResponse|JsonResponse
     {
         $request->validate([
-            'file' => ['required', 'file', 'mimes:csv,txt', 'max:5120'],
+            'file' => ['required', 'file', 'extensions:csv,txt,xlsx', 'max:5120'],
         ], [
-            'file.required' => 'Pilih berkas CSV untuk diimpor.',
-            'file.mimes' => 'Berkas harus berupa file CSV (.csv).',
+            'file.required' => 'Pilih berkas CSV atau Excel untuk diimpor.',
+            'file.extensions' => 'Berkas harus berformat .csv atau .xlsx (Excel). File .xls lama perlu disimpan ulang sebagai .xlsx.',
             'file.max' => 'Ukuran berkas maksimal 5MB.',
         ]);
 
         /** @var \Illuminate\Http\UploadedFile $file */
         $file = $request->file('file');
         $result = $importService->importObat($file, Auth::id());
-        $msg = "Berhasil mengimpor {$result['total_ditambahkan']} data baru dan memperbarui {$result['total_diperbarui']} data.";
+        $msg = $importService->obatImportMessage($result);
 
         if ($request->expectsJson()) {
             return response()->json([

@@ -275,6 +275,7 @@ Route::middleware('auth')->group(function (): void {
 
         // Template & CSV Import routes
         Route::get('/master-obat/template', [MasterObatController::class, 'downloadTemplate'])->name('master-obat.template');
+        Route::get('/master-obat/export-stok', [MasterObatController::class, 'exportStok'])->name('master-obat.export-stok');
         Route::post('/master-obat/import', [MasterObatController::class, 'import'])->name('master-obat.import');
         Route::post('/master-obat/import/rollback', [MasterObatController::class, 'rollbackImport'])->name('master-obat.import.rollback');
         Route::post('/master-obat/import/approve', [MasterObatController::class, 'approveImport'])->name('master-obat.import.approve');

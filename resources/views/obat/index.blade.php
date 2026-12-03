@@ -260,16 +260,16 @@
 
 </div>
 
-<!-- MODAL IMPORT CSV MASTER OBAT -->
-<div id="modalImportCsv" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-4">
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-150">
+<!-- MODAL IMPORT DATA & STOK OBAT (CSV / EXCEL) -->
+<div id="modalImportCsv" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modalImportCsvTitle">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl max-w-lg w-full p-6 my-auto animate-in fade-in zoom-in-95 duration-150">
         <!-- Header Modal Clean -->
         <div class="flex items-start justify-between mb-4">
             <div>
-                <h3 class="text-lg font-bold text-slate-900">Import Data Obat</h3>
-                <p class="text-xs text-slate-500 mt-1">Pembaruan otomatis jika Kode Obat atau Nama Obat cocok.</p>
+                <h3 id="modalImportCsvTitle" class="text-lg font-bold text-slate-900">Import Data &amp; Stok Obat</h3>
+                <p class="text-xs text-slate-500 mt-1">Data diperbarui otomatis jika Kode Obat atau Nama Obat cocok.</p>
             </div>
-            <button type="button" onclick="closeModalImportCsv()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+            <button type="button" onclick="closeModalImportCsv()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="Tutup">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
@@ -277,19 +277,47 @@
         <form action="{{ route('master-obat.import') }}" method="POST" enctype="multipart/form-data" class="space-y-4" onsubmit="handleImportSubmit(this)">
             @csrf
 
-            <!-- Body Form: File input sederhana -->
+            <!-- Body Form: File input -->
             <div>
                 <label for="import_file_obat" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Pilih File CSV
+                    Pilih File CSV atau Excel (.xlsx)
                 </label>
-                <input type="file" name="file" id="import_file_obat" required accept=".csv,text/csv,text/plain" 
+                <input type="file" name="file" id="import_file_obat" required
+                       accept=".csv,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                        class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 border border-slate-300 rounded-lg cursor-pointer bg-white focus:outline-none focus:ring-2 focus:ring-slate-400">
-                <div class="mt-2 flex items-center justify-between">
-                    <a href="{{ route('master-obat.template') }}" class="text-xs text-blue-600 hover:underline">
-                        Unduh format CSV
-                    </a>
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <a href="{{ route('master-obat.template') }}" class="text-xs text-blue-600 hover:underline">
+                            Unduh template kosong
+                        </a>
+                        <a href="{{ route('master-obat.export-stok') }}" class="text-xs text-blue-600 hover:underline">
+                            Unduh data stok saat ini
+                        </a>
+                    </div>
                     <span class="text-[11px] text-slate-400">Maks. 5 MB</span>
                 </div>
+            </div>
+
+            <!-- Panduan kolom stok -->
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <p class="text-xs font-semibold text-slate-700 mb-2">Cara memperbarui stok</p>
+                <dl class="space-y-1.5 text-[11px] leading-relaxed text-slate-600">
+                    <div class="flex gap-2">
+                        <dt class="w-24 shrink-0 font-mono font-semibold text-slate-800">stok_tambah</dt>
+                        <dd>Restock. Angka ditambahkan ke stok saat ini (isi negatif untuk mengurangi).</dd>
+                    </div>
+                    <div class="flex gap-2">
+                        <dt class="w-24 shrink-0 font-mono font-semibold text-slate-800">stok_fisik</dt>
+                        <dd>Stok opname. Stok disetel sama dengan hasil hitung fisik.</dd>
+                    </div>
+                    <div class="flex gap-2">
+                        <dt class="w-24 shrink-0 font-mono font-semibold text-slate-800">stok_awal</dt>
+                        <dd>Hanya dipakai untuk obat baru.</dd>
+                    </div>
+                </dl>
+                <p class="mt-2 pt-2 border-t border-slate-200 text-[11px] text-slate-500">
+                    Isi salah satu kolom stok per baris. Kosongkan jika hanya memperbarui harga atau data obat. Setiap perubahan stok tercatat di Kartu Stok dan dapat dibatalkan setelah impor.
+                </p>
             </div>
 
             <!-- Footer Action -->

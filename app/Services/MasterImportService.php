@@ -9,6 +9,9 @@ use App\Models\LogAktivitas;
 use App\Models\MasterObat;
 use App\Models\MasterPenyakit;
 use App\Models\MasterTindakan;
+use App\Models\StokKeluar;
+use App\Models\StokMasuk;
+use Carbon\Carbon;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -36,8 +39,8 @@ class MasterImportService
                 break;
 
             case 'obat':
-                fputcsv($handle, ['kode_obat', 'nama_obat', 'kategori', 'satuan', 'stok_awal', 'harga_beli', 'harga_jual', 'stok_minimum']);
-                fputcsv($handle, ['OBT-001', 'Paracetamol 500mg', 'Tablet', 'Strip', '100', '5000', '7000', '10']);
+                fputcsv($handle, ['kode_obat', 'nama_obat', 'kategori', 'satuan', 'stok_awal', 'harga_beli', 'harga_jual', 'stok_minimum', 'stok_tambah', 'stok_fisik']);
+                fputcsv($handle, ['OBT-001', 'Paracetamol 500mg', 'Tablet', 'Strip', '100', '5000', '7000', '10', '', '']);
                 break;
 
             case 'penyakit':
@@ -85,6 +88,71 @@ class MasterImportService
     }
 
     /**
+     * Export current medicine stock as an import-ready CSV (for stock opname / restock).
+     * Kolom stok_sistem hanya sebagai acuan dan diabaikan saat impor.
+     */
+    public function exportObatStok(): Response
+    {
+        $handle = fopen('php://memory', 'r+');
+        if ($handle === false) {
+            abort(500, 'Gagal menyiapkan berkas ekspor.');
+        }
+
+        fputs($handle, "\xEF\xBB\xBF");
+        fputcsv($handle, ['kode_obat', 'nama_obat', 'kategori', 'satuan', 'stok_sistem', 'harga_beli', 'harga_jual', 'stok_minimum', 'stok_tambah', 'stok_fisik']);
+
+        MasterObat::query()
+            ->orderBy('nama_obat')
+            ->select(['kode_obat', 'nama_obat', 'kategori', 'satuan', 'stok', 'harga_beli', 'harga_jual', 'stok_minimum'])
+            ->chunk(500, function ($items) use ($handle): void {
+                foreach ($items as $obat) {
+                    fputcsv($handle, [
+                        (string) $obat->kode_obat,
+                        (string) $obat->nama_obat,
+                        (string) $obat->kategori,
+                        (string) $obat->satuan,
+                        (string) (int) $obat->stok,
+                        (string) (float) $obat->harga_beli,
+                        (string) (float) $obat->harga_jual,
+                        (string) (int) $obat->stok_minimum,
+                        '',
+                        '',
+                    ]);
+                }
+            });
+
+        rewind($handle);
+        $content = (string) stream_get_contents($handle);
+        fclose($handle);
+
+        $filename = 'data_stok_obat_' . Carbon::now('Asia/Jakarta')->format('Ymd_His') . '.csv';
+
+        return response($content, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ]);
+    }
+
+    /**
+     * Build the flash message for a Master Obat import result.
+     *
+     * @param  array<string, mixed>  $result
+     */
+    public function obatImportMessage(array $result): string
+    {
+        $msg = "Berhasil mengimpor {$result['total_ditambahkan']} data baru dan memperbarui {$result['total_diperbarui']} data.";
+        $stok = (int) ($result['total_stok_disesuaikan'] ?? 0);
+        if ($stok > 0) {
+            $msg .= " Stok {$stok} obat disesuaikan dan tercatat di Kartu Stok.";
+        }
+
+        return $msg;
+    }
+
+    /**
      * Parse uploaded CSV file into associative array rows.
      *
      * @return list<array<string, string>>
@@ -93,9 +161,14 @@ class MasterImportService
     protected function parseCsv(UploadedFile $file): array
     {
         $extension = strtolower((string) ($file->getClientOriginalExtension() ?: $file->extension()));
-        if (! in_array($extension, ['csv', 'txt'], true)) {
+        if ($extension === 'xls') {
             throw ValidationException::withMessages([
-                'file' => 'Berkas harus berupa file berekstensi .csv atau .txt',
+                'file' => 'Format Excel lama (.xls) belum didukung. Simpan ulang berkas sebagai .xlsx atau .csv.',
+            ]);
+        }
+        if (! in_array($extension, ['csv', 'txt', 'xlsx'], true)) {
+            throw ValidationException::withMessages([
+                'file' => 'Berkas harus berupa file berekstensi .csv, .txt, atau .xlsx',
             ]);
         }
 
@@ -106,45 +179,15 @@ class MasterImportService
             ]);
         }
 
-        $content = file_get_contents($realPath);
-        if ($content === false || trim($content) === '') {
-            throw ValidationException::withMessages([
-                'file' => 'Berkas CSV kosong atau tidak memiliki data.',
-            ]);
-        }
-
-        // Strip UTF-8 BOM if present
-        if (str_starts_with($content, "\xEF\xBB\xBF")) {
-            $content = substr($content, 3);
-        }
-
-        // Determine delimiter by inspecting first line
-        $firstLine = strtok($content, "\r\n") ?: '';
-        $delimiters = [',', ';', "\t", '|'];
-        $bestDelimiter = ',';
-        $maxCount = 0;
-
-        foreach ($delimiters as $delim) {
-            $count = substr_count($firstLine, $delim);
-            if ($count > $maxCount) {
-                $maxCount = $count;
-                $bestDelimiter = $delim;
-            }
-        }
-
-        $handle = fopen('php://memory', 'r+');
-        if ($handle === false) {
-            return [];
-        }
-
-        fwrite($handle, $content);
-        rewind($handle);
+        $rawRows = $extension === 'xlsx'
+            ? $this->readXlsxRows($realPath)
+            : $this->readCsvRows($realPath);
 
         $header = null;
         $rows = [];
 
-        while (($row = fgetcsv($handle, 2048, $bestDelimiter)) !== false) {
-            if ($row === false || $row === [null] || empty($row)) {
+        foreach ($rawRows as $row) {
+            if (empty($row)) {
                 continue;
             }
 
@@ -196,8 +239,6 @@ class MasterImportService
             $rows[] = $record;
         }
 
-        fclose($handle);
-
         if (empty($rows)) {
             throw ValidationException::withMessages([
                 'file' => 'Berkas tidak memuat baris data valid setelah baris header.',
@@ -208,7 +249,289 @@ class MasterImportService
     }
 
     /**
-     * Import Master Obat from CSV with Smart Matching (kode_obat OR nama_obat) and physical stock preservation.
+     * Read raw CSV rows (auto-detect delimiter, strip BOM).
+     *
+     * @return list<list<string|null>>
+     * @throws ValidationException
+     */
+    protected function readCsvRows(string $realPath): array
+    {
+        $content = file_get_contents($realPath);
+        if ($content === false || trim($content) === '') {
+            throw ValidationException::withMessages([
+                'file' => 'Berkas CSV kosong atau tidak memiliki data.',
+            ]);
+        }
+
+        // Strip UTF-8 BOM if present
+        if (str_starts_with($content, "\xEF\xBB\xBF")) {
+            $content = substr($content, 3);
+        }
+
+        // Determine delimiter by inspecting first line
+        $firstLine = strtok($content, "\r\n") ?: '';
+        $delimiters = [',', ';', "\t", '|'];
+        $bestDelimiter = ',';
+        $maxCount = 0;
+
+        foreach ($delimiters as $delim) {
+            $count = substr_count($firstLine, $delim);
+            if ($count > $maxCount) {
+                $maxCount = $count;
+                $bestDelimiter = $delim;
+            }
+        }
+
+        $handle = fopen('php://memory', 'r+');
+        if ($handle === false) {
+            return [];
+        }
+
+        fwrite($handle, $content);
+        rewind($handle);
+
+        $rows = [];
+        while (($row = fgetcsv($handle, 2048, $bestDelimiter, '"', '\\')) !== false) {
+            if ($row === [null]) {
+                continue;
+            }
+            $rows[] = $row;
+        }
+
+        fclose($handle);
+
+        return $rows;
+    }
+
+    /**
+     * Read raw rows from the first worksheet of an Excel .xlsx workbook
+     * using native ZipArchive + DOM (no third-party dependency).
+     *
+     * @return list<list<string>>
+     * @throws ValidationException
+     */
+    protected function readXlsxRows(string $realPath): array
+    {
+        if (! class_exists(\ZipArchive::class)) {
+            throw ValidationException::withMessages([
+                'file' => 'Server belum mendukung pembacaan file Excel. Simpan berkas sebagai .csv lalu unggah ulang.',
+            ]);
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($realPath) !== true) {
+            throw ValidationException::withMessages([
+                'file' => 'Berkas Excel tidak dapat dibaca. Pastikan berkas berformat .xlsx yang valid.',
+            ]);
+        }
+
+        try {
+            $sheetPath = $this->resolveFirstSheetPath($zip);
+            $sheetStat = $zip->statName($sheetPath);
+            if ($sheetStat === false) {
+                throw ValidationException::withMessages([
+                    'file' => 'Lembar kerja (sheet) pada berkas Excel tidak ditemukan.',
+                ]);
+            }
+            // Guard against decompression bombs (max 50 MB worksheet XML)
+            if ((int) $sheetStat['size'] > 50 * 1024 * 1024) {
+                throw ValidationException::withMessages([
+                    'file' => 'Isi berkas Excel terlalu besar untuk diproses.',
+                ]);
+            }
+
+            $sharedStrings = [];
+            $sharedXml = $zip->getFromName('xl/sharedStrings.xml');
+            if (is_string($sharedXml) && $sharedXml !== '') {
+                $ssDoc = $this->loadXml($sharedXml);
+                foreach ($ssDoc->getElementsByTagNameNS('*', 'si') as $si) {
+                    $sharedStrings[] = $this->xlsxNodeText($si);
+                }
+            }
+
+            $sheetXml = $zip->getFromName($sheetPath);
+        } finally {
+            $zip->close();
+        }
+
+        if (! is_string($sheetXml) || trim($sheetXml) === '') {
+            throw ValidationException::withMessages([
+                'file' => 'Berkas Excel kosong atau tidak memiliki data.',
+            ]);
+        }
+
+        $sheetDoc = $this->loadXml($sheetXml);
+        $rows = [];
+
+        foreach ($sheetDoc->getElementsByTagNameNS('*', 'row') as $rowNode) {
+            $cells = [];
+            $position = 0;
+
+            foreach ($rowNode->childNodes as $cell) {
+                if (! $cell instanceof \DOMElement || $cell->localName !== 'c') {
+                    continue;
+                }
+
+                $ref = $cell->getAttribute('r');
+                $colIndex = $ref !== '' ? $this->xlsxColumnIndex($ref) : $position;
+                $position = $colIndex + 1;
+
+                $type = $cell->getAttribute('t');
+                $valueNode = null;
+                foreach ($cell->childNodes as $child) {
+                    if ($child instanceof \DOMElement && $child->localName === 'v') {
+                        $valueNode = $child;
+                        break;
+                    }
+                }
+                $raw = $valueNode ? (string) $valueNode->textContent : '';
+
+                $value = match ($type) {
+                    's' => $sharedStrings[(int) $raw] ?? '',
+                    'inlineStr' => $this->xlsxNodeText($cell),
+                    'b' => $raw === '1' ? 'TRUE' : 'FALSE',
+                    default => $raw,
+                };
+
+                // Excel stores whole numbers as floats (e.g. "100" or "1.0E2"); normalize to integer strings
+                if (($type === '' || $type === 'n') && $value !== '' && is_numeric($value)) {
+                    $num = (float) $value;
+                    if (abs($num) < 1e15 && floor($num) === $num) {
+                        $value = (string) (int) $num;
+                    }
+                }
+
+                $cells[$colIndex] = $value;
+            }
+
+            if (empty($cells)) {
+                continue;
+            }
+
+            $line = array_fill(0, max(array_keys($cells)) + 1, '');
+            foreach ($cells as $idx => $val) {
+                $line[$idx] = $val;
+            }
+            $rows[] = $line;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Resolve the archive path of the first worksheet in an .xlsx workbook.
+     */
+    protected function resolveFirstSheetPath(\ZipArchive $zip): string
+    {
+        $default = 'xl/worksheets/sheet1.xml';
+
+        $workbookXml = $zip->getFromName('xl/workbook.xml');
+        $relsXml = $zip->getFromName('xl/_rels/workbook.xml.rels');
+        if (! is_string($workbookXml) || ! is_string($relsXml)) {
+            return $default;
+        }
+
+        $workbook = $this->loadXml($workbookXml);
+        $firstSheet = $workbook->getElementsByTagNameNS('*', 'sheet')->item(0);
+        if (! $firstSheet instanceof \DOMElement) {
+            return $default;
+        }
+
+        $relId = $firstSheet->getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+        if ($relId === '') {
+            return $default;
+        }
+
+        $rels = $this->loadXml($relsXml);
+        foreach ($rels->getElementsByTagNameNS('*', 'Relationship') as $rel) {
+            if ($rel instanceof \DOMElement && $rel->getAttribute('Id') === $relId) {
+                $target = str_replace('\\', '/', $rel->getAttribute('Target'));
+                if (str_starts_with($target, '/')) {
+                    return ltrim($target, '/');
+                }
+
+                return 'xl/' . ltrim($target, './');
+            }
+        }
+
+        return $default;
+    }
+
+    /**
+     * Safely parse an XML string (network access disabled).
+     *
+     * @throws ValidationException
+     */
+    protected function loadXml(string $xml): \DOMDocument
+    {
+        $doc = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $loaded = $doc->loadXML($xml, LIBXML_NONET | LIBXML_COMPACT | LIBXML_PARSEHUGE);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        if (! $loaded) {
+            throw ValidationException::withMessages([
+                'file' => 'Struktur berkas Excel rusak atau tidak valid.',
+            ]);
+        }
+
+        return $doc;
+    }
+
+    /**
+     * Concatenate text runs (<t>) of a shared/inline string node, skipping phonetic hints.
+     */
+    protected function xlsxNodeText(\DOMElement $node): string
+    {
+        $text = '';
+        foreach ($node->getElementsByTagNameNS('*', 't') as $t) {
+            $parent = $t->parentNode;
+            if ($parent instanceof \DOMElement && $parent->localName === 'rPh') {
+                continue;
+            }
+            $text .= $t->textContent;
+        }
+
+        return $text;
+    }
+
+    /**
+     * Convert an A1-style cell reference to a zero-based column index.
+     */
+    protected function xlsxColumnIndex(string $cellRef): int
+    {
+        $letters = strtoupper((string) preg_replace('/[^A-Za-z]/', '', $cellRef));
+        $index = 0;
+        $length = strlen($letters);
+        for ($i = 0; $i < $length; $i++) {
+            $index = $index * 26 + (ord($letters[$i]) - 64);
+        }
+
+        return max(0, $index - 1);
+    }
+
+    /**
+     * Parse an integer stock cell. Returns null when empty, false when the value is not a whole number.
+     */
+    protected function parseStokCell(mixed $value): int|false|null
+    {
+        $clean = str_replace([' ', "\u{00A0}"], '', trim((string) ($value ?? '')));
+        if ($clean === '') {
+            return null;
+        }
+
+        return preg_match('/^[+-]?\d+$/', $clean) === 1 ? (int) $clean : false;
+    }
+
+    /**
+     * Import Master Obat from CSV/XLSX with Smart Matching (kode_obat OR nama_obat) and physical stock preservation.
+     *
+     * Kolom stok yang didukung:
+     * - stok_awal   : stok awal, hanya dipakai saat obat baru dibuat.
+     * - stok_tambah : penambahan (positif) atau pengurangan (negatif) stok obat yang sudah ada.
+     * - stok_fisik  : hasil stok opname, stok disetel ke angka ini.
+     * Setiap perubahan stok dicatat ke Kartu Stok (stok_masuk / stok_keluar).
      *
      * @return array{total_dibaca: int, total_ditambahkan: int, total_diperbarui: int, total_dilewati: int, detail_gagal: list<array{baris: int, alasan: string}>, created: int, updated: int, total: int, skipped: int}
      * @throws ValidationException
@@ -225,6 +548,9 @@ class MasterImportService
         $detailUpdate = [];
         $createdIds = [];
         $updatedBackups = [];
+        $stokMasukIds = [];
+        $stokKeluarIds = [];
+        $stokDisesuaikan = 0;
 
         DB::transaction(function () use (
             $rows,
@@ -236,8 +562,13 @@ class MasterImportService
             &$detailGagal,
             &$detailUpdate,
             &$createdIds,
-            &$updatedBackups
+            &$updatedBackups,
+            &$stokMasukIds,
+            &$stokKeluarIds,
+            &$stokDisesuaikan
         ): void {
+            $now = Carbon::now('Asia/Jakarta');
+
             foreach ($rows as $rowIndex => $row) {
                 $lineNum = $rowIndex + 2;
 
@@ -275,14 +606,38 @@ class MasterImportService
                 $hargaJual = isset($row['harga_jual']) && $row['harga_jual'] !== '' ? (float) str_replace(',', '.', $row['harga_jual']) : 0.00;
                 $stokMin = isset($row['stok_minimum']) && $row['stok_minimum'] !== '' ? (int) $row['stok_minimum'] : 10;
 
+                // Validasi kolom stok (stok_tambah / stok_fisik / stok_awal)
+                $stokTambah = $this->parseStokCell($row['stok_tambah'] ?? null);
+                $stokFisik = $this->parseStokCell($row['stok_fisik'] ?? $row['stok_opname'] ?? null);
+                $stokAwalParsed = $this->parseStokCell($row['stok_awal'] ?? null);
+
+                $stokError = null;
+                if ($stokTambah === false) {
+                    $stokError = 'Kolom stok_tambah harus berupa bilangan bulat.';
+                } elseif ($stokFisik === false) {
+                    $stokError = 'Kolom stok_fisik harus berupa bilangan bulat.';
+                } elseif ($stokAwalParsed === false || (is_int($stokAwalParsed) && $stokAwalParsed < 0)) {
+                    $stokError = 'Kolom stok_awal harus berupa bilangan bulat tidak negatif.';
+                } elseif (is_int($stokFisik) && $stokFisik < 0) {
+                    $stokError = 'Kolom stok_fisik tidak boleh bernilai negatif.';
+                } elseif (is_int($stokTambah) && is_int($stokFisik)) {
+                    $stokError = 'Isi salah satu saja: stok_tambah (restock) atau stok_fisik (stok opname).';
+                }
+
+                if ($stokError !== null) {
+                    $detailGagal[] = ['baris' => $lineNum, 'alasan' => $stokError];
+                    $skipped++;
+                    continue;
+                }
+
                 // Smart Matching: Match by kode_obat OR nama_obat
                 /** @var MasterObat|null $existing */
                 $existing = null;
                 if ($kode !== '') {
-                    $existing = MasterObat::query()->where('kode_obat', $kode)->first();
+                    $existing = MasterObat::query()->where('kode_obat', $kode)->lockForUpdate()->first();
                 }
                 if (! $existing && $nama !== '') {
-                    $existing = MasterObat::query()->whereRaw('LOWER(TRIM(nama_obat)) = ?', [strtolower($nama)])->first();
+                    $existing = MasterObat::query()->whereRaw('LOWER(TRIM(nama_obat)) = ?', [strtolower($nama)])->lockForUpdate()->first();
                 }
 
                 if ($existing) {
@@ -310,12 +665,30 @@ class MasterImportService
                         $updateData['kode_obat'] = $kode;
                     }
 
-                    // Pertahankan stok fisik: tambahkan ke stok lama HANYA jika kolom stok_tambah tersedia dan bernilai angka
-                    if (isset($row['stok_tambah']) && trim((string) $row['stok_tambah']) !== '' && is_numeric($row['stok_tambah'])) {
-                        $tambah = (int) $row['stok_tambah'];
-                        if ($tambah !== 0) {
-                            $updateData['stok'] = (int) $existing->stok + $tambah;
-                        }
+                    // Pertahankan stok fisik: stok lama HANYA berubah bila kolom stok_tambah atau stok_fisik diisi
+                    $stokLama = (int) $existing->stok;
+                    $stokBaru = $stokLama;
+                    $modeStok = null;
+                    if (is_int($stokFisik)) {
+                        $stokBaru = $stokFisik;
+                        $modeStok = 'OPNAME';
+                    } elseif (is_int($stokTambah) && $stokTambah !== 0) {
+                        $stokBaru = $stokLama + $stokTambah;
+                        $modeStok = 'TAMBAH';
+                    }
+
+                    if ($stokBaru < 0) {
+                        $detailGagal[] = [
+                            'baris' => $lineNum,
+                            'alasan' => "Pengurangan stok melebihi stok tersedia ({$stokLama} {$existing->satuan}).",
+                        ];
+                        $skipped++;
+                        continue;
+                    }
+
+                    $selisihStok = $stokBaru - $stokLama;
+                    if ($selisihStok !== 0) {
+                        $updateData['stok'] = $stokBaru;
                     }
 
                     if (! empty($updateData)) {
@@ -327,15 +700,48 @@ class MasterImportService
                             'id' => $existing->id_obat,
                             'original' => $original,
                         ];
+                        $perubahan = array_map(
+                            fn (string $field): string => $field === 'stok' ? "stok ({$stokLama} ke {$stokBaru})" : $field,
+                            array_keys($updateData)
+                        );
                         $detailUpdate[] = [
                             'baris' => $lineNum,
                             'identitas' => $existing->nama_obat . ($existing->kode_obat ? " ({$existing->kode_obat})" : ''),
-                            'perubahan' => implode(', ', array_keys($updateData)),
+                            'perubahan' => implode(', ', $perubahan),
                         ];
 
                         $updateData['updated_by'] = $userId;
                         $existing->update($updateData);
                         $updated++;
+
+                        // Catat mutasi ke Kartu Stok agar saldo dapat ditelusuri
+                        if ($selisihStok !== 0) {
+                            $stokDisesuaikan++;
+                            if ($userId) {
+                                $keterangan = $modeStok === 'OPNAME'
+                                    ? "Stok opname via impor (stok sistem {$stokLama}, stok fisik {$stokBaru})"
+                                    : 'Penyesuaian stok via impor data obat';
+
+                                if ($selisihStok > 0) {
+                                    $stokMasukIds[] = StokMasuk::query()->create([
+                                        'id_obat' => $existing->id_obat,
+                                        'tanggal_masuk' => $now,
+                                        'jumlah' => $selisihStok,
+                                        'supplier' => $modeStok === 'OPNAME' ? 'IMPORT STOK OPNAME' : 'IMPORT RESTOCK',
+                                        'keterangan' => $keterangan,
+                                        'petugas' => $userId,
+                                    ])->id_stok_masuk;
+                                } else {
+                                    $stokKeluarIds[] = StokKeluar::query()->create([
+                                        'id_obat' => $existing->id_obat,
+                                        'tanggal_keluar' => $now,
+                                        'jumlah' => abs($selisihStok),
+                                        'keterangan' => $keterangan,
+                                        'petugas' => $userId,
+                                    ])->id_stok_keluar;
+                                }
+                            }
+                        }
                     } else {
                         if ($userId) {
                             $existing->update(['updated_by' => $userId]);
@@ -359,6 +765,9 @@ class MasterImportService
                         $kode = $candidate;
                     }
 
+                    // Obat baru: gunakan stok_awal, atau stok_fisik / stok_tambah bila stok_awal kosong
+                    $stokAwal = $stokAwalParsed ?? $stokFisik ?? (is_int($stokTambah) ? max(0, $stokTambah) : 0);
+
                     $newObat = MasterObat::query()->create([
                         'kode_obat' => $kode,
                         'nama_obat' => $nama,
@@ -375,13 +784,24 @@ class MasterImportService
 
                     $createdIds[] = $newObat->id_obat;
                     $created++;
+
+                    if ($stokAwal > 0 && $userId) {
+                        $stokMasukIds[] = StokMasuk::query()->create([
+                            'id_obat' => $newObat->id_obat,
+                            'tanggal_masuk' => $now,
+                            'jumlah' => $stokAwal,
+                            'supplier' => 'STOK AWAL',
+                            'keterangan' => 'Inisialisasi stok awal via impor data obat',
+                            'petugas' => $userId,
+                        ])->id_stok_masuk;
+                    }
                 }
             }
         });
 
         LogAktivitas::catat(
             'MASTER_DATA',
-            "Impor data Master Obat via CSV: {$created} baru, {$updated} diperbarui.",
+            "Impor data Master Obat: {$created} baru, {$updated} diperbarui, {$stokDisesuaikan} stok disesuaikan.",
             'OBAT'
         );
 
@@ -392,6 +812,8 @@ class MasterImportService
                 'module' => 'obat',
                 'created_ids' => $createdIds,
                 'updated_backups' => $updatedBackups,
+                'stok_masuk_ids' => $stokMasukIds,
+                'stok_keluar_ids' => $stokKeluarIds,
             ], now()->addHours(2));
         }
 
@@ -399,6 +821,7 @@ class MasterImportService
             'total_dibaca' => $totalDibaca,
             'total_ditambahkan' => $created,
             'total_diperbarui' => $updated,
+            'total_stok_disesuaikan' => $stokDisesuaikan,
             'total_dilewati' => $skipped,
             'detail_update' => $detailUpdate,
             'detail_gagal' => $detailGagal,
@@ -781,6 +1204,14 @@ class MasterImportService
         $revertedCount = 0;
 
         DB::transaction(function () use ($data, $modelClass, $userId, &$deletedCount, &$revertedCount): void {
+            // Hapus mutasi Kartu Stok yang tercipta dari impor sebelum mengembalikan data obat
+            if (! empty($data['stok_masuk_ids'])) {
+                StokMasuk::query()->whereIn('id_stok_masuk', $data['stok_masuk_ids'])->delete();
+            }
+            if (! empty($data['stok_keluar_ids'])) {
+                StokKeluar::query()->whereIn('id_stok_keluar', $data['stok_keluar_ids'])->delete();
+            }
+
             foreach ($data['created_ids'] as $id) {
                 $created = $modelClass::withTrashed()->find($id);
                 if ($created) {
