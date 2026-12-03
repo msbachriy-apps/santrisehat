@@ -84,28 +84,39 @@
             }
         }
 
-        /* Scanner Viewfinder HUD & Laser Beam */
+        /* Scanner Viewfinder Clean HUD */
         .scanner-container {
             position: relative;
             background: #090d16;
             border-radius: 1.5rem;
             overflow: hidden;
-            border: 2px solid #334155;
+            border: 1px solid #e2e8f0;
             display: none;
         }
         .scanner-container.active {
             display: block;
         }
+        .scanner-viewport {
+            position: relative;
+            width: 100%;
+            background: #090d16;
+            overflow: hidden;
+        }
         #scannerReader {
             width: 100% !important;
-            min-height: 280px;
+            min-height: 290px;
             background: #090d16;
             border: none !important;
         }
         #scannerReader video {
-            border-radius: 1.25rem;
-            object-fit: cover !important;
+            display: block;
             width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            border-radius: 0 !important;
+        }
+        #scannerReader #qr-shaded-region {
+            display: none !important;
         }
 
         .scanner-hud-overlay {
@@ -115,92 +126,86 @@
             z-index: 5;
             display: none;
         }
+        .scanner-focus-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(68%, 220px);
+            aspect-ratio: 1 / 1;
+            border-radius: 1.25rem;
+            box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.48);
+        }
         .scanner-reticle-corner {
             position: absolute;
-            width: 28px;
-            height: 28px;
-            border-color: #3b82f6;
+            width: 24px;
+            height: 24px;
+            border-color: rgba(255, 255, 255, 0.95);
             border-style: solid;
         }
         .scanner-reticle-corner.top-left {
-            top: 20px; left: 20px;
-            border-width: 4px 0 0 4px;
-            border-top-left-radius: 8px;
+            top: -1px; left: -1px;
+            border-width: 3px 0 0 3px;
+            border-top-left-radius: 1rem;
         }
         .scanner-reticle-corner.top-right {
-            top: 20px; right: 20px;
-            border-width: 4px 4px 0 0;
-            border-top-right-radius: 8px;
+            top: -1px; right: -1px;
+            border-width: 3px 3px 0 0;
+            border-top-right-radius: 1rem;
         }
         .scanner-reticle-corner.bottom-left {
-            bottom: 20px; left: 20px;
-            border-width: 0 0 4px 4px;
-            border-bottom-left-radius: 8px;
+            bottom: -1px; left: -1px;
+            border-width: 0 0 3px 3px;
+            border-bottom-left-radius: 1rem;
         }
         .scanner-reticle-corner.bottom-right {
-            bottom: 20px; right: 20px;
-            border-width: 0 4px 4px 0;
-            border-bottom-right-radius: 8px;
+            bottom: -1px; right: -1px;
+            border-width: 0 3px 3px 0;
+            border-bottom-right-radius: 1rem;
         }
 
         @keyframes laserSweep {
-            0%   { top: 20%; opacity: 0.2; }
-            50%  { top: 80%; opacity: 1; }
-            100% { top: 20%; opacity: 0.2; }
+            0%   { top: 12%; opacity: 0.25; }
+            50%  { top: 88%; opacity: 0.9; }
+            100% { top: 12%; opacity: 0.25; }
         }
         .scanner-laser-beam {
             position: absolute;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #3b82f6 30%, #60a5fa 70%, transparent);
-            box-shadow: 0 0 16px #3b82f6, 0 0 6px #60a5fa;
-            animation: laserSweep 2.2s infinite ease-in-out;
+            left: 12px;
+            right: 12px;
+            height: 1.5px;
+            background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.9) 50%, transparent);
+            animation: laserSweep 2.4s infinite ease-in-out;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .scanner-laser-beam {
+                animation: none;
+                opacity: 0.45;
+                top: 50%;
+            }
         }
 
         .scanner-autofocus-box {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 70px;
-            height: 70px;
-            margin-top: -35px;
-            margin-left: -35px;
-            border: 2px dashed rgba(59, 130, 246, 0.7);
-            border-radius: 12px;
+            width: 64px;
+            height: 64px;
+            margin-top: -32px;
+            margin-left: -32px;
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            border-radius: 14px;
             pointer-events: none;
-            transition: all 0.25s ease;
-            transform: scale(1);
-            opacity: 0.7;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            opacity: 0;
             z-index: 6;
         }
-        .scanner-autofocus-box::before {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background: #3b82f6;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #3b82f6;
-        }
-        .scanner-autofocus-box.focused {
-            border-color: #10b981;
-            border-style: solid;
-            box-shadow: 0 0 18px rgba(16, 185, 129, 0.5);
-        }
-        .scanner-autofocus-box.focused::before {
-            background: #10b981;
-            box-shadow: 0 0 12px #10b981;
-        }
         @keyframes focusPulse {
-            0% { transform: scale(1.35); opacity: 0.2; border-color: #3b82f6; }
-            50% { transform: scale(0.92); opacity: 1; border-color: #10b981; }
-            100% { transform: scale(1); opacity: 0.85; border-color: #10b981; }
+            0%   { transform: scale(1.25); opacity: 0; border-color: rgba(255, 255, 255, 0.85); }
+            35%  { transform: scale(0.95); opacity: 0.9; border-color: #34d399; }
+            100% { transform: scale(1); opacity: 0; border-color: #34d399; }
         }
         .scanner-autofocus-box.pulsing {
-            animation: focusPulse 0.7s ease-out forwards;
+            animation: focusPulse 0.75s ease-out forwards;
         }
 
         .results-box::-webkit-scrollbar {
@@ -400,55 +405,63 @@
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <button type="button" 
                             onclick="kembaliKeMenuUtama()" 
-                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer">
-                        <i class="bi bi-arrow-left"></i>
+                            class="min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
                         <span>Menu Utama</span>
                     </button>
-                    <span class="text-xs font-bold text-blue-600 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-                        <span>Scanner Aktif</span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span>Kamera Aktif</span>
                     </span>
                 </div>
 
-                <!-- Box Kamera & Reticle HUD -->
-                <div id="scannerContainer" class="scanner-container active">
-                    <div id="scannerReader"></div>
+                <!-- Box Kamera & Viewfinder Clean -->
+                <div id="scannerContainer" class="scanner-container active shadow-sm">
+                    <div class="scanner-viewport cursor-pointer" onclick="triggerCameraAutofocus(true)" title="Ketuk layar untuk memfokuskan kamera">
+                        <div id="scannerReader"></div>
 
-                    <div class="scanner-hud-overlay cursor-pointer" onclick="triggerCameraAutofocus(true)" title="Ketuk untuk memfokuskan lensa">
-                        <div class="scanner-reticle-corner top-left"></div>
-                        <div class="scanner-reticle-corner top-right"></div>
-                        <div class="scanner-reticle-corner bottom-left"></div>
-                        <div class="scanner-reticle-corner bottom-right"></div>
-                        <div class="scanner-laser-beam"></div>
-                        <div id="kioskAutofocusBox" class="scanner-autofocus-box"></div>
+                        <div class="scanner-hud-overlay">
+                            <div class="scanner-focus-frame">
+                                <div class="scanner-reticle-corner top-left"></div>
+                                <div class="scanner-reticle-corner top-right"></div>
+                                <div class="scanner-reticle-corner bottom-left"></div>
+                                <div class="scanner-reticle-corner bottom-right"></div>
+                                <div class="scanner-laser-beam"></div>
+                            </div>
+                            <div id="kioskAutofocusBox" class="scanner-autofocus-box"></div>
+                            <div class="absolute bottom-3.5 inset-x-0 flex justify-center px-3">
+                                <span class="px-3 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs text-white/95 text-[11px] font-medium tracking-wide">
+                                    Arahkan QR kartu ke dalam kotak
+                                </span>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Controls Bar Bawah Kamera -->
-                    <div class="flex items-center justify-between p-3 bg-slate-900 border-t border-slate-800 text-xs">
-                        <span class="text-slate-400 text-[11px] flex items-center gap-1.5">
-                            <i class="bi bi-camera text-blue-400"></i> Arahkan QR Code Kartu
-                        </span>
+                    <!-- Controls Bar Bersih Bawah Kamera -->
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-50 border-t border-slate-200/80">
                         <div class="flex items-center gap-2">
                             <button type="button" 
                                     onclick="triggerCameraAutofocus(true)" 
-                                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 cursor-pointer">
-                                <i class="bi bi-aspect-ratio text-emerald-400"></i> Fokus
+                                    class="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/90 shadow-2xs transition cursor-pointer">
+                                <i class="bi bi-aspect-ratio text-blue-600" aria-hidden="true"></i>
+                                <span>Fokus</span>
                             </button>
                             <button type="button" 
                                     id="btnSwitchCam" 
                                     onclick="switchCamera()" 
                                     style="display: none;"
-                                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 cursor-pointer">
-                                <i class="bi bi-arrow-repeat"></i> Ganti
+                                    class="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200/90 shadow-2xs transition cursor-pointer">
+                                <i class="bi bi-arrow-repeat text-slate-600" aria-hidden="true"></i>
+                                <span>Ganti</span>
                             </button>
                         </div>
+                        <button type="button" 
+                                onclick="pilihMenuKiosk('manual')" 
+                                class="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-blue-600 hover:bg-blue-50 text-xs font-bold transition cursor-pointer">
+                            <i class="bi bi-keyboard" aria-hidden="true"></i>
+                            <span>Ketik Manual</span>
+                        </button>
                     </div>
-                </div>
-
-                <div class="text-center pt-2">
-                    <button type="button" onclick="pilihMenuKiosk('manual')" class="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
-                        Tidak bisa scan? Ketik NIS / Nama secara manual &rarr;
-                    </button>
                 </div>
             </div>
 
@@ -1396,9 +1409,9 @@
 
         if (hudEl) hudEl.style.display = 'none';
         readerEl.innerHTML = `
-            <div class="p-8 text-center text-slate-300 flex flex-col items-center justify-center min-h-[260px]">
-                <div class="inline-block animate-spin w-8 h-8 border-3 border-blue-500 border-t-transparent rounded-full mb-3"></div>
-                <div class="text-sm font-semibold">Mengaktifkan modul kamera...</div>
+            <div class="p-8 text-center text-slate-300 flex flex-col items-center justify-center min-h-[290px]">
+                <div class="inline-block animate-spin w-7 h-7 border-2 border-blue-400 border-t-transparent rounded-full mb-3"></div>
+                <div class="text-sm font-semibold text-white">Mengaktifkan kamera...</div>
                 <div class="text-xs text-slate-400 mt-1">Izinkan akses kamera jika browser meminta izin.</div>
             </div>`;
 
@@ -1508,7 +1521,7 @@
         }
 
         readerEl.innerHTML = `
-            <div class="p-6 text-center text-slate-200 flex flex-col items-center justify-center min-h-[260px]">
+            <div class="p-6 text-center text-slate-200 flex flex-col items-center justify-center min-h-[290px]">
                 <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mb-3">
                     <i class="bi bi-camera-video-off text-2xl"></i>
                 </div>
@@ -1518,7 +1531,7 @@
                 </div>
                 <button type="button" 
                         onclick="pilihMenuKiosk('manual')" 
-                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md transition-all cursor-pointer">
+                        class="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md transition-all cursor-pointer">
                     <i class="bi bi-keyboard text-sm"></i> Gunakan Ketik Manual
                 </button>
             </div>`;
@@ -1529,7 +1542,6 @@
     async function initCameraAutofocus(containerId, boxId) {
         setTimeout(async () => {
             await applyTrackContinuousFocus(containerId);
-            pulseAutofocusBox(boxId);
         }, 300);
 
         clearInterval(autofocusIntervalTimer);
@@ -1559,8 +1571,8 @@
     }
 
     async function triggerCameraAutofocus(userInitiated = false) {
-        pulseAutofocusBox('kioskAutofocusBox');
         if (userInitiated) {
+            pulseAutofocusBox('kioskAutofocusBox');
             playBeep(950, 0.08);
         }
         try {
@@ -1582,10 +1594,9 @@
         box.classList.remove('pulsing');
         void box.offsetWidth;
         box.classList.add('pulsing');
-        box.classList.add('focused');
         setTimeout(() => {
-            box.classList.remove('focused');
-        }, 1200);
+            box.classList.remove('pulsing');
+        }, 800);
     }
 
     async function stopScanner() {

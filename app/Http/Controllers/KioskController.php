@@ -428,8 +428,9 @@ class KioskController extends Controller
                         ], 422);
                     }
 
-                    // Cari atau buat master pasien di tabel santri
+                    // Cari atau buat master pasien umum di tabel santri
                     $santri = Santri::query()
+                        ->where('tipe_pasien', Santri::TIPE_UMUM)
                         ->whereRaw('LOWER(TRIM(nama)) = ?', [strtolower($namaLengkap)])
                         ->where('asrama', $kategori)
                         ->lockForUpdate()
@@ -446,6 +447,7 @@ class KioskController extends Controller
                         $santri->no_hp_wali = $noHp;
                         $santri->alamat = $alamat;
                         $santri->status = SantriStatus::Aktif;
+                        $santri->tipe_pasien = Santri::TIPE_UMUM;
                         $santri->save();
                     }
                 } else {
@@ -516,7 +518,9 @@ class KioskController extends Controller
                     }
 
                     if (! $santri) {
-                        $qFinder = Santri::query()->whereRaw('LOWER(TRIM(nama)) = ?', [strtolower($namaLengkap)]);
+                        $qFinder = Santri::query()
+                            ->where('tipe_pasien', Santri::TIPE_SANTRI)
+                            ->whereRaw('LOWER(TRIM(nama)) = ?', [strtolower($namaLengkap)]);
                         if ($tanggalLahir) {
                             $qFinder->where('tanggal_lahir', $tanggalLahir);
                         }
@@ -554,6 +558,7 @@ class KioskController extends Controller
                         $santri->alergi = $alergi;
                         $santri->riwayat_penyakit = $riwayatPenyakit;
                         $santri->status = SantriStatus::Aktif;
+                        $santri->tipe_pasien = Santri::TIPE_SANTRI;
                         $santri->save();
                     } else {
                         if ($santri->status !== SantriStatus::Aktif) {

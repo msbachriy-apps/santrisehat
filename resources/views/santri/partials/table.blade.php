@@ -1,12 +1,15 @@
+@php
+    $isUmumTab = ($activeTab ?? request('tipe', 'SANTRI')) === 'UMUM';
+@endphp
 <div class="overflow-x-auto">
     <table class="w-full text-left border-collapse">
         <thead>
             <tr class="bg-slate-50 text-slate-700 text-[11px] font-semibold uppercase tracking-wider border-b border-slate-200">
                 <th class="py-3 px-4 w-px text-center whitespace-nowrap">No</th>
-                <th class="py-3 px-4 min-w-[200px]">Info Santri</th>
-                <th class="py-3 px-4 w-px whitespace-nowrap">No. RM &amp; NIS</th>
-                <th class="py-3 px-4 w-px whitespace-nowrap">Asrama &amp; Kamar</th>
-                <th class="py-3 px-4 w-px whitespace-nowrap">Sekolah &amp; Kelas</th>
+                <th class="py-3 px-4 min-w-[200px]">{{ $isUmumTab ? 'Info Pasien Umum' : 'Info Santri' }}</th>
+                <th class="py-3 px-4 w-px whitespace-nowrap">{{ $isUmumTab ? 'No. RM' : 'No. RM &amp; NIS' }}</th>
+                <th class="py-3 px-4 w-px whitespace-nowrap">{{ $isUmumTab ? 'Kategori &amp; Unit' : 'Asrama &amp; Kamar' }}</th>
+                <th class="py-3 px-4 w-px whitespace-nowrap">{{ $isUmumTab ? 'Kontak / HP' : 'Sekolah &amp; Kelas' }}</th>
                 <th class="py-3 px-4 min-w-[220px]">Domisili / Alamat</th>
                 <th class="py-3 px-4 w-px text-center whitespace-nowrap">Status</th>
                 <th class="py-3 px-4 w-px text-right whitespace-nowrap">Aksi</th>
@@ -42,16 +45,39 @@
                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                             RM: {{ $item->no_rm ?? '-' }}
                         </span>
-                        <div class="text-[11px] font-mono font-medium text-slate-700">NIS: {{ $item->no_induk ?? $item->id_santri }}</div>
+                        @if($item->isUmum())
+                            <div>
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                    Pasien Umum
+                                </span>
+                            </div>
+                        @elseif(! empty($item->no_induk))
+                            <div class="text-[11px] font-mono font-medium text-slate-700">NIS: {{ $item->no_induk }}</div>
+                        @else
+                            <div>
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                    Belum ada NIS
+                                </span>
+                            </div>
+                        @endif
                     </div>
                 </td>
                 <td class="py-3 px-4 whitespace-nowrap">
-                    <div class="font-medium text-slate-800">{{ $item->asrama ?? '-' }}</div>
-                    <div class="text-[11px] text-slate-400">Kamar: {{ $item->kamar ?? '-' }}</div>
+                    @if($isUmumTab)
+                        <div class="font-medium text-slate-800">{{ $item->asrama ?? 'UMUM' }}</div>
+                        <div class="text-[11px] text-slate-400">Unit: {{ $item->kamar ?? '-' }}</div>
+                    @else
+                        <div class="font-medium text-slate-800">{{ $item->asrama ?? '-' }}</div>
+                        <div class="text-[11px] text-slate-400">Kamar: {{ $item->kamar ?? '-' }}</div>
+                    @endif
                 </td>
                 <td class="py-3 px-4 whitespace-nowrap">
-                    <div class="font-medium text-slate-800">{{ $item->sekolah ?? '-' }}</div>
-                    <div class="text-[11px] text-slate-400">Kelas: {{ $item->kelas ?? '-' }}</div>
+                    @if($isUmumTab)
+                        <div class="font-mono text-slate-700">{{ $item->no_hp_wali ?: '-' }}</div>
+                    @else
+                        <div class="font-medium text-slate-800">{{ $item->sekolah ?? '-' }}</div>
+                        <div class="text-[11px] text-slate-400">Kelas: {{ $item->kelas ?? '-' }}</div>
+                    @endif
                 </td>
                 <td class="py-3 px-4">
                     @php
@@ -102,11 +128,13 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                             </svg>
                         </a>
+                        @if(! $item->isUmum())
                         <a href="{{ route('santri.edit', $item->id_santri) }}" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-all" title="Edit Data Santri">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                             </svg>
                         </a>
+                        @endif
                         <form action="{{ route('santri.destroy', $item->id_santri) }}" method="POST" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data santri {{ $item->nama }}?');">
                             @csrf
                             @method('DELETE')
@@ -125,7 +153,7 @@
                     <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                     </svg>
-                    <p class="font-semibold text-slate-600">Tidak ada data santri ditemukan</p>
+                    <p class="font-semibold text-slate-600">{{ $isUmumTab ? 'Tidak ada data pasien umum ditemukan' : 'Tidak ada data santri ditemukan' }}</p>
                     <p class="text-xs text-slate-400 mt-1">Coba sesuaikan kata kunci atau filter pencarian Anda.</p>
                 </td>
             </tr>

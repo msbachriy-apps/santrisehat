@@ -38,7 +38,6 @@ Sistem Informasi Manajemen Kesehatan Pesantren (**SIM-Poskestren / Rekam Medis E
    npm run build
    php artisan serve
    ```
-
 ---
 
 ## Checklist Keamanan & Persiapan Hosting (Produksi)

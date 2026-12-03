@@ -131,11 +131,14 @@ class SantriImportService
                 $asrama = isset($row['asrama']) ? trim((string) $row['asrama']) : '';
 
                 // KUNCI IDENTIFIKASI UNIK MUTLAK:
-                // Pencarian data yang sudah ada HANYA berdasarkan NIS (no_induk / id_santri), BUKAN nama!
+                // Pencarian data yang sudah ada HANYA berdasarkan NIS (no_induk / id_santri) khusus tipe SANTRI
                 /** @var Santri|null $existing */
                 $existing = Santri::withTrashed()
-                    ->where('no_induk', $nis)
-                    ->orWhere('id_santri', $nis)
+                    ->where('tipe_pasien', Santri::TIPE_SANTRI)
+                    ->where(function ($q) use ($nis): void {
+                        $q->where('no_induk', $nis)
+                            ->orWhere('id_santri', $nis);
+                    })
                     ->first();
 
                 if ($existing && $existing->trashed()) {
@@ -299,6 +302,7 @@ class SantriImportService
                         'no_rm' => $newRm,
                         'nama' => $nama,
                         'jenis_kelamin' => $gender,
+                        'tipe_pasien' => Santri::TIPE_SANTRI,
                         'tempat_lahir' => ! empty($row['tempat_lahir']) ? trim((string) $row['tempat_lahir']) : null,
                         'tanggal_lahir' => $tanggalLahir,
                         'asrama' => $asrama !== '' ? $asrama : null,

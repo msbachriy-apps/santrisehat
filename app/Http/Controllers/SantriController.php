@@ -29,7 +29,11 @@ class SantriController extends Controller
      */
     public function index(Request $request): View|JsonResponse|\Illuminate\Contracts\View\View
     {
-        $query = Santri::query();
+        $activeTab = strtoupper((string) $request->input('tipe', Santri::TIPE_SANTRI)) === Santri::TIPE_UMUM
+            ? Santri::TIPE_UMUM
+            : Santri::TIPE_SANTRI;
+
+        $query = Santri::query()->where('tipe_pasien', $activeTab);
 
         if ($request->filled('keyword') || $request->filled('q')) {
             $keyword = trim((string) ($request->input('keyword') ?? $request->input('q')));
@@ -81,18 +85,21 @@ class SantriController extends Controller
         if ($request->ajax()) {
             return view('santri.partials.table', [
                 'santri' => $santri,
+                'activeTab' => $activeTab,
             ]);
         }
 
-        // Summary Statistics (calculated only on full page load)
-        $totalSantri = Santri::query()->count();
-        $totalAktif = Santri::query()->where('status', SantriStatus::Aktif->value)->count();
-        $totalAlumni = Santri::query()->where('status', SantriStatus::Alumni->value)->count();
-        $totalKeluar = Santri::query()->where('status', SantriStatus::Keluar->value)->count();
+        // Summary Statistics (calculated only on full page load, separated by tipe_pasien)
+        $totalSantri = Santri::query()->santri()->count();
+        $totalAktif = Santri::query()->santri()->where('status', SantriStatus::Aktif->value)->count();
+        $totalAlumni = Santri::query()->santri()->where('status', SantriStatus::Alumni->value)->count();
+        $totalKeluar = Santri::query()->santri()->where('status', SantriStatus::Keluar->value)->count();
+        $totalUmum = Santri::query()->umum()->count();
 
-        // Distinct Asrama & Kamar for Filter Dropdowns (cached for performance)
+        // Distinct Asrama & Kamar for Filter Dropdowns (cached for performance, santri only)
         $listAsrama = Cache::remember('santri_list_asrama', 300, function (): array {
             return Santri::query()
+                ->santri()
                 ->whereNotNull('asrama')
                 ->where('asrama', '!=', '')
                 ->distinct()
@@ -112,6 +119,7 @@ class SantriController extends Controller
 
         $listKamar = Cache::remember('santri_list_kamar', 300, function (): array {
             return Santri::query()
+                ->santri()
                 ->whereNotNull('kamar')
                 ->where('kamar', '!=', '')
                 ->distinct()
@@ -131,10 +139,12 @@ class SantriController extends Controller
 
         return view('santri.index', [
             'santri'      => $santri,
+            'activeTab'   => $activeTab,
             'totalSantri' => $totalSantri,
             'totalAktif'  => $totalAktif,
             'totalAlumni' => $totalAlumni,
             'totalKeluar' => $totalKeluar,
+            'totalUmum'   => $totalUmum,
             'listAsrama'  => $listAsrama,
             'listKamar'   => $listKamar,
             'asramaList'  => $listAsrama,
@@ -191,6 +201,7 @@ class SantriController extends Controller
         }
         unset($data['nama_wali']);
 
+        $data['tipe_pasien'] = Santri::TIPE_SANTRI;
         $data['created_by'] = Auth::id();
 
         /** @var Santri $santri */
@@ -198,6 +209,8 @@ class SantriController extends Controller
 
         Cache::forget('santri_list_asrama');
         Cache::forget('santri_list_kamar');
+        Cache::forget('santri_distinct_asrama');
+        Cache::forget('santri_distinct_kamar');
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -235,10 +248,16 @@ class SantriController extends Controller
     /**
      * Show form for editing the specified santri.
      */
-    public function edit(string $id): View
+    public function edit(string $id): View|RedirectResponse
     {
         /** @var Santri $santri */
         $santri = Santri::query()->findOrFail($id);
+
+        if ($santri->isUmum()) {
+            return redirect()
+                ->route('santri.index', ['tipe' => Santri::TIPE_UMUM])
+                ->with('warning', 'Data Pasien Umum tidak dapat diubah melalui Master Data Santri.');
+        }
 
         return view('santri.edit', [
             'santri'      => $santri,
@@ -257,16 +276,32 @@ class SantriController extends Controller
         /** @var Santri $santri */
         $santri = Santri::query()->findOrFail($id);
 
+        if ($santri->isUmum()) {
+            $msg = 'Data Pasien Umum tidak dapat diubah melalui Master Data Santri.';
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => $msg,
+                ], 403);
+            }
+
+            return redirect()
+                ->route('santri.index', ['tipe' => Santri::TIPE_UMUM])
+                ->with('warning', $msg);
+        }
+
         $data = $request->validated();
         $data['updated_by'] = Auth::id();
 
-        // Hindari perubahan primary key yang memicu error foreign key constraint pada tabel terkait
-        unset($data['id_santri']);
+        // Hindari perubahan primary key dan tipe_pasien
+        unset($data['id_santri'], $data['tipe_pasien']);
 
         $santri->update($data);
 
         Cache::forget('santri_list_asrama');
         Cache::forget('santri_list_kamar');
+        Cache::forget('santri_distinct_asrama');
+        Cache::forget('santri_distinct_kamar');
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -286,11 +321,14 @@ class SantriController extends Controller
     {
         /** @var Santri $santri */
         $santri = Santri::query()->findOrFail($id);
+        $isUmum = $santri->isUmum();
         $nama = $santri->nama;
         $santri->delete();
 
         Cache::forget('santri_list_asrama');
         Cache::forget('santri_list_kamar');
+        Cache::forget('santri_distinct_asrama');
+        Cache::forget('santri_distinct_kamar');
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -299,7 +337,9 @@ class SantriController extends Controller
             ]);
         }
 
-        return redirect()->route('santri.index')->with('success', 'Data santri ' . $nama . ' berhasil dihapus.');
+        return redirect()
+            ->route('santri.index', $isUmum ? ['tipe' => Santri::TIPE_UMUM] : [])
+            ->with('success', 'Data ' . ($isUmum ? 'pasien umum ' : 'santri ') . $nama . ' berhasil dihapus.');
     }
 
     /**

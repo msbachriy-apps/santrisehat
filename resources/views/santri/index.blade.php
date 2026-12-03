@@ -3,6 +3,11 @@
 @section('title', 'Master Data Santri')
 
 @section('content')
+@php
+    $activeTab = $activeTab ?? 'SANTRI';
+    $isUmumTab = $activeTab === 'UMUM';
+@endphp
+
 <div class="space-y-6">
 
     <!-- Header Section -->
@@ -11,27 +16,39 @@
             <nav class="flex text-xs text-slate-400 gap-2 items-center mb-1">
                 <span>Master Data</span>
                 <span>/</span>
-                <span class="text-blue-600 font-medium">Data Santri</span>
+                <span class="text-blue-600 font-medium">{{ $isUmumTab ? 'Pasien Umum' : 'Data Santri' }}</span>
             </nav>
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Data Santri Poskestren</h1>
-            <p class="text-sm text-slate-500 mt-1">Kelola data induk, riwayat rekam medis, status keaktifan, dan asrama seluruh santri</p>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+                {{ $isUmumTab ? 'Data Pasien Umum' : 'Data Santri Poskestren' }}
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+                {{ $isUmumTab
+                    ? 'Daftar pasien non-santri (Asatidz, tamu, dan masyarakat umum) yang mendaftar melalui Kiosk'
+                    : 'Kelola data induk, riwayat rekam medis, status keaktifan, dan asrama seluruh santri' }}
+            </p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="document.getElementById('modalImportSantri').classList.remove('hidden')" class="bg-slate-800 hover:bg-slate-900 text-white rounded-lg px-3.5 py-2 text-sm font-medium shadow-sm transition-all cursor-pointer">
-                Import Data <span class="sr-only">Import Excel / CSV</span>
-            </button>
+            @if(! $isUmumTab)
+                <button type="button" onclick="document.getElementById('modalImportSantri').classList.remove('hidden')" class="min-h-[40px] bg-slate-800 hover:bg-slate-900 text-white rounded-lg px-3.5 py-2 text-sm font-medium shadow-sm transition-all cursor-pointer">
+                    Import Data <span class="sr-only">Import Excel / CSV</span>
+                </button>
 
-            <button type="button" onclick="bukaModalTambahSantri()" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm shadow-blue-500/20 transition-all cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>Tambah Santri Baru</span>
-            </button>
+                <button type="button" onclick="bukaModalTambahSantri()" class="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm shadow-blue-500/20 transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>Tambah Santri Baru</span>
+                </button>
+            @else
+                <span class="inline-flex items-center gap-2 bg-slate-100 text-slate-600 border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium">
+                    Data Pasien Umum dicatat otomatis dari Kiosk (tidak dapat ditambah/diubah di sini)
+                </span>
+            @endif
         </div>
     </div>
 
     <!-- Stat Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
             <div>
                 <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Total Santri</p>
@@ -79,18 +96,53 @@
                 </svg>
             </div>
         </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between col-span-2 md:col-span-1">
+            <div>
+                <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Pasien Umum</p>
+                <h3 class="text-2xl font-bold text-slate-800 mt-1">{{ number_format($totalUmum ?? 0) }}</h3>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+            </div>
+        </div>
     </div>
 
     <x-import-summary-alert />
 
+    <!-- Tab Navigasi: Data Santri vs Pasien Umum -->
+    <div class="bg-white rounded-xl border border-slate-200 p-1.5 shadow-sm inline-flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+        <a href="{{ route('santri.index', ['tipe' => 'SANTRI']) }}"
+           class="min-h-[44px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all {{ ! $isUmumTab ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+            <span>Data Santri</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ ! $isUmumTab ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600' }}">
+                {{ number_format($totalSantri) }}
+            </span>
+        </a>
+        <a href="{{ route('santri.index', ['tipe' => 'UMUM']) }}"
+           class="min-h-[44px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all {{ $isUmumTab ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+            <span>Pasien Umum</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $isUmumTab ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600' }}">
+                {{ number_format($totalUmum ?? 0) }}
+            </span>
+        </a>
+    </div>
+
     <!-- Filter Bar -->
     <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
         <form method="GET" action="{{ route('santri.index') }}" data-no-loading="true" id="form-filter-santri" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <input type="hidden" name="tipe" value="{{ $activeTab }}">
             <!-- Search Keyword -->
-            <div class="md:col-span-4">
-                <label for="keyword" class="block text-xs font-semibold text-slate-700 mb-1">Cari Santri (Live)</label>
+            <div class="{{ $isUmumTab ? 'md:col-span-8' : 'md:col-span-4' }}">
+                <label for="keyword" class="block text-xs font-semibold text-slate-700 mb-1">
+                    {{ $isUmumTab ? 'Cari Pasien Umum (Live)' : 'Cari Santri (Live)' }}
+                </label>
                 <div class="relative">
-                    <input type="text" name="keyword" id="keyword" value="{{ request('keyword') }}" autocomplete="off" placeholder="Ketik nama, NIS, No. RM, asrama..." class="w-full pl-9 pr-14 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all">
+                    <input type="text" name="keyword" id="keyword" value="{{ request('keyword') }}" autocomplete="off"
+                           placeholder="{{ $isUmumTab ? 'Ketik nama, No. RM, kategori, alamat...' : 'Ketik nama, NIS, No. RM, asrama...' }}"
+                           class="w-full pl-9 pr-14 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
@@ -108,6 +160,7 @@
                 </div>
             </div>
 
+            @if(! $isUmumTab)
             <!-- Asrama Filter -->
             <div class="md:col-span-2">
                 <label for="asrama" class="block text-xs font-semibold text-slate-700 mb-1">Asrama</label>
@@ -123,6 +176,7 @@
                     @endforeach
                 </select>
             </div>
+            @endif
 
             <!-- Jenis Kelamin Filter -->
             <div class="md:col-span-2">
@@ -134,6 +188,7 @@
                 </select>
             </div>
 
+            @if(! $isUmumTab)
             <!-- Status Filter -->
             <div class="md:col-span-2">
                 <label for="status" class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
@@ -144,6 +199,7 @@
                     <option value="KELUAR" {{ request('status') == 'KELUAR' ? 'selected' : '' }}>Keluar</option>
                 </select>
             </div>
+            @endif
 
             <!-- Action Buttons -->
             <div class="md:col-span-2 flex items-center gap-2">
@@ -167,6 +223,7 @@
 
 </div>
 
+@if(! $isUmumTab)
 <!-- MODAL IMPORT SANTRI -->
 <div id="modalImportSantri" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-4">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-150">
@@ -610,6 +667,7 @@
         </form>
     </div>
 </div>
+@endif
 
 @push('scripts')
 <script>

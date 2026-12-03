@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $kecamatan
  * @property string|null $kabupaten
  * @property SantriStatus $status
+ * @property string $tipe_pasien
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -47,6 +48,10 @@ class Santri extends Model
 {
     /** @use HasFactory<SantriFactory> */
     use HasFactory, SoftDeletes;
+
+    public const TIPE_SANTRI = 'SANTRI';
+
+    public const TIPE_UMUM = 'UMUM';
 
     /**
      * The table associated with the model.
@@ -121,6 +126,9 @@ class Santri extends Model
             if (empty($santri->no_rm)) {
                 $santri->no_rm = static::generateUniqueNoRm();
             }
+
+            $tipe = strtoupper(trim((string) ($santri->tipe_pasien ?? self::TIPE_SANTRI)));
+            $santri->tipe_pasien = in_array($tipe, [self::TIPE_SANTRI, self::TIPE_UMUM], true) ? $tipe : self::TIPE_SANTRI;
         });
 
         static::updating(function (Santri $santri): void {
@@ -399,6 +407,32 @@ class Santri extends Model
     }
 
     /**
+     * Scope query strictly to regular Santri records.
+     */
+    public function scopeSantri($query)
+    {
+        return $query->where('tipe_pasien', self::TIPE_SANTRI);
+    }
+
+    /**
+     * Scope query strictly to general/public (UMUM) patients.
+     */
+    public function scopeUmum($query)
+    {
+        return $query->where('tipe_pasien', self::TIPE_UMUM);
+    }
+
+    public function isUmum(): bool
+    {
+        return strtoupper((string) ($this->tipe_pasien ?? self::TIPE_SANTRI)) === self::TIPE_UMUM;
+    }
+
+    public function isSantri(): bool
+    {
+        return ! $this->isUmum();
+    }
+
+    /**
      * Get distinct list of Asrama.
      *
      * @return array<int, string>
@@ -407,6 +441,7 @@ class Santri extends Model
     {
         return \Illuminate\Support\Facades\Cache::remember('santri_distinct_asrama', 300, function (): array {
             return self::query()
+                ->where('tipe_pasien', self::TIPE_SANTRI)
                 ->whereNotNull('asrama')
                 ->where('asrama', '!=', '')
                 ->distinct()
@@ -434,6 +469,7 @@ class Santri extends Model
                 ->all();
 
             $fromSantri = self::query()
+                ->where('tipe_pasien', self::TIPE_SANTRI)
                 ->whereNotNull('kamar')
                 ->where('kamar', '!=', '')
                 ->distinct()
